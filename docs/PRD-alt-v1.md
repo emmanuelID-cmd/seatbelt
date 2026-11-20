@@ -1,11 +1,11 @@
 # Seatbelt
 
-**Product Requirements Document: Alternative Baseline v1**  
-**Build name:** Seatbelt  
-**Owner:** Seatbelt project owner; named product owner to be confirmed  
-**Date:** 2026-11-19  
-**Status:** Owner-approved planning baseline. Records intended product direction only; it does not authorize implementation or publication.  
-**Supersedes:** Nothing. The original `docs/PRD.md` remains unchanged.  
+**Product Requirements Document: Alternative Baseline v1**
+**Build name:** Seatbelt
+**Owner:** Seatbelt project owner; named product owner to be confirmed
+**Date:** 2026-11-19
+**Status:** Owner-approved planning baseline. Records intended product direction only; it does not authorize implementation or publication.
+**Supersedes:** Nothing. The original `docs/PRD.md` remains unchanged.
 **Decision rule:** Explicit product decisions in this baseline record the intended direction where current local documents conflict. Existing legal/policy documents will be reconciled in a later review. This PRD is not legal advice or a substitute for user-facing terms.
 
 # 1. PROBLEM
@@ -24,7 +24,7 @@ Market sizing, competitive research, and measured demand have not been supplied.
 
 ## 1b. Users & Needs
 
-**Primary users:** Riders and Drivers using the same Seatbelt account with switchable Rider and Driver sessions.  
+**Primary users:** Riders and Drivers using the same Seatbelt account with switchable Rider and Driver sessions.
 **Additional user:** Authorized Admins, who may also use enabled Rider or Driver sessions.
 
 ### Key User Needs
