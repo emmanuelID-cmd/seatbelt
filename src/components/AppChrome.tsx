@@ -7,9 +7,9 @@ import { supabase } from '@/lib/supabase'
 import { apiRequest } from '@/lib/apiClient'
 
 const links = [
-  {href:'/feed',label:'Feed',icon:'⌂'}, {href:'/nearby',label:'Nearby',icon:'◎'},
-  {href:'/post',label:'Post',icon:'+'}, {href:'/dms',label:'Messages',icon:'▤'},
-  {href:'/profile',label:'Profile',icon:'○'},
+  {href:'/feed',label:'Feed',icon:'🏠'}, {href:'/nearby',label:'Nearby',icon:'📍'},
+  {href:'/post',label:'Post',icon:'➕'}, {href:'/dms',label:'DMs',icon:'💬'},
+  {href:'/profile',label:'Profile',icon:'👤'},
 ]
 const BackNavigation=createContext<(()=>void)|null>(null)
 export function useBackNavigation(fallback='/'){

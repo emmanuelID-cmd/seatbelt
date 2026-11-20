@@ -40,14 +40,15 @@ button {
 .app-content { flex:1; min-width:0; }
 .site-footer { width:100%; min-height:112px; padding:24px 16px; text-align:center; font-size:14px; line-height:22px; color:#aaa; border-top:1px solid #333; flex-shrink:0; }
 .site-footer a { color:#c8b86a; text-underline-offset:3px; }
-.with-bottom-nav .site-footer { margin-bottom:64px; }
+.with-bottom-nav .site-footer { margin-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
 .global-back { display:flex; align-items:center; justify-content:space-between; gap:16px; width:min(100%,840px); margin:0 auto; padding:12px 16px 0; }
 .global-back a { font-size:13px; color:#c8b86a; }
 .back-button { min-width:44px; min-height:44px; border:0; background:transparent; color:#ccc; font-size:24px; }
-.bottom-navigation { position:fixed; bottom:0; left:0; right:0; min-height:64px; padding:8px 4px max(8px,env(safe-area-inset-bottom)); display:flex; justify-content:center; background:#111; border-top:1px solid #333; z-index:60; }
-.bottom-navigation a { flex:1; max-width:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:44px; color:#aaa; text-decoration:none; font-size:11px; }
-.bottom-navigation a span { font-size:21px; line-height:22px; }
+.bottom-navigation { position:fixed; bottom:0; left:0; right:0; min-height:64px; padding:8px 0 max(8px,env(safe-area-inset-bottom)); display:flex; background:#111; border-top:0.5px solid #222; z-index:60; }
+.bottom-navigation a { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:48px; color:#aaa; text-decoration:none; font-size:11px; }
+.bottom-navigation a span { font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif; font-size:20px; line-height:26px; }
 .bottom-navigation a[aria-current=page] { color:#c8b86a; }
+.bottom-navigation a:focus-visible { outline:2px solid #c8b86a; outline-offset:-4px; border-radius:8px; }
 .account-page { width:min(100%,720px); margin:0 auto; padding:20px 16px 40px; min-height:65vh; }
 .account-heading { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
 .account-heading h1 { flex:1; font-size:22px; line-height:1.3; }
