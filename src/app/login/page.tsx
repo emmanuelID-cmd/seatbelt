@@ -142,80 +142,76 @@ export default function LoginPage() {
   async function openSessionChoice(userId: string, newProfile?: Profile) {
     setLoading(true)
     try {
-      const account=await apiRequest<AccountData>('/api/account')
-      if(account.preferences.account_state!=='active'){setLoading(false);router.push('/profile/settings/account');return}
-      if(newProfile){
-        const {error}=await supabase.from('profiles').update({last_session_mode:'rider'}).eq('id',userId)
-        if(error)throw error
-        setLoading(false)
+      const account = await apiRequest<AccountData>('/api/account')
+      if (account.preferences.account_state !== 'active') {
+        router.push('/profile/settings/account')
+        return
+      }
+      if (newProfile) {
+        const { error } = await supabase.from('profiles').update({ last_session_mode: 'rider' }).eq('id', userId)
+        if (error) throw error
         router.replace('/feed')
         return
       }
-    }catch{setLoading(false);setError('Account setup is temporarily unavailable. Please try again.');return}
-    const profile = newProfile || (await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()).data as Profile | null
-    if (!profile) {
-      setLoading(false)
-      setError('Your account profile could not be loaded. Please try again.')
-      return
-    }
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('id', userId).maybeSingle()
+      if (profileError) throw profileError
+      if (!profile) throw new Error('Your account profile could not be loaded. Please try again.')
 
-    if(!profile.last_session_mode&&profile.session_mode_reassignment_seen){
-      const {error}=await supabase.from('profiles').update({last_session_mode:'rider'}).eq('id',userId)
-      setLoading(false)
-      if(error){setError('Your account is ready, but this session could not start. Please try again.');return}
-      router.replace('/feed')
-      return
-    }
+      if (!profile.last_session_mode && profile.session_mode_reassignment_seen) {
+        const { error } = await supabase.from('profiles').update({ last_session_mode: 'rider' }).eq('id', userId)
+        if (error) throw error
+        router.replace('/feed')
+        return
+      }
 
-    const canDrive = profile.is_driver
-    const savedMode = profile.last_session_mode
-    setSessionProfile(profile)
-    setSessionUserId(userId)
-    setSessionMode(savedMode && (savedMode === 'rider' || canDrive) ? savedMode : canDrive && profile.account_role === 'driver' ? 'driver' : 'rider')
-    setIsExistingReassignment(!profile.session_mode_reassignment_seen)
-    setShowSessionChoice(true)
+      const savedMode = profile.last_session_mode
+      setSessionProfile(profile)
+      setSessionUserId(userId)
+      setSessionMode(savedMode && (savedMode === 'rider' || profile.is_driver) ? savedMode : profile.is_driver && profile.account_role === 'driver' ? 'driver' : 'rider')
+      setIsExistingReassignment(!profile.session_mode_reassignment_seen)
+      setShowSessionChoice(true)
+    } catch (sessionError) {
+      setError(sessionError instanceof Error ? sessionError.message : 'Account setup is temporarily unavailable. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function confirmSessionMode() {
-    if (!sessionProfile || !sessionUserId || !sessionMode) return
+    if (!sessionProfile || !sessionUserId || !sessionMode || loading) return
+    setError('')
     if (sessionMode === 'driver' && !sessionProfile.is_driver) {
       setError('Driver mode is not available for this account.')
       return
     }
 
     setLoading(true)
-    if (sessionMode === 'driver') {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        setLoading(false)
-        setError('Sign in is required.')
+    try {
+      if (sessionMode === 'driver') {
+        const activation = await apiRequest<{
+          activated?: boolean
+          identityStatus?: string
+          driverLicenseStatus?: string
+          driverLicenseExpiresOn?: string | null
+        }>('/api/driver-eligibility', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'activate_driver_mode' }),
+        })
+        router.push(activation.activated ? '/feed' : activation.identityStatus !== 'verified' ? '/verify-identity' : activation.driverLicenseStatus !== 'verified' || !activation.driverLicenseExpiresOn ? '/verify-identity?purpose=driver_license' : '/driver-eligibility')
         return
       }
-      const response = await fetch('/api/driver-eligibility', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'activate_driver_mode' }),
-      })
-      const activation = await response.json() as { activated?: boolean; identityStatus?: string; driverLicenseStatus?: string; driverLicenseExpiresOn?: string | null; error?: string }
-      setLoading(false)
-      if (!response.ok) {
-        setError(activation.error || 'Driver mode is temporarily unavailable. Please try again later.')
-        return
-      }
-      router.push(activation.activated ? '/feed' : activation.identityStatus !== 'verified' ? '/verify-identity' : activation.driverLicenseStatus !== 'verified' || !activation.driverLicenseExpiresOn ? '/verify-identity?purpose=driver_license' : '/driver-eligibility')
-      return
-    }
 
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({ last_session_mode: 'rider', session_mode_reassignment_seen: true })
-      .eq('id', sessionUserId)
-    setLoading(false)
-    if (updateError) {
-      setError(updateError.message)
-      return
+      const { error } = await supabase.from('profiles')
+        .update({ last_session_mode: 'rider', session_mode_reassignment_seen: true })
+        .eq('id', sessionUserId).select('id').single()
+      if (error) throw error
+      router.push('/feed')
+    } catch (sessionError) {
+      setError(sessionError instanceof Error ? sessionError.message : 'This session could not start. Please try again.')
+    } finally {
+      setLoading(false)
     }
-    router.push('/feed')
   }
 
   async function handleAuth() {
@@ -319,7 +315,7 @@ export default function LoginPage() {
           <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '13px', color: '#444' }}>{isSignUp ? 'Already have an account?' : "Don't have an account?"} <button type="button" onClick={() => { setIsSignUp(!isSignUp); setHasAgreed(false); setError('') }} style={{ color: '#c8b86a', fontWeight: '500', cursor: 'pointer', background: 'none', border: 'none', padding: 0 }}>{isSignUp ? 'Sign in' : 'Sign up'}</button></p>
         </div>
       </div>
-      {showSessionChoice && sessionProfile && <div role="dialog" aria-modal="true" aria-labelledby="session-choice-title" style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', background: 'rgba(0,0,0,0.8)' }}><div style={{ width: '100%', maxWidth: '400px', background: '#1a1a1a', border: '0.5px solid #333', borderRadius: '16px', padding: '24px' }}><h2 id="session-choice-title" style={{ color: '#e0e0e0', margin: '0 0 10px', fontSize: '18px' }}>{isExistingReassignment ? 'Choose your new session' : 'How would you like to start this session?'}</h2>{isExistingReassignment && <><p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.5 }}>Changes have been made to Seatbelt session modes. Select how you would like to start this new session.</p><p style={{ color: '#777', fontSize: '12px', lineHeight: 1.5 }}>*User profile and data are not impacted; this only chooses how the new session starts. Your account information remains safe and secure.</p></>}<fieldset style={{ border: 0, padding: 0, margin: '18px 0' }}><legend style={labelStyle}>START THIS SESSION AS</legend><label style={{ display: 'flex', gap: '10px', padding: '10px 0', color: '#ddd', cursor: 'pointer' }}><input type="radio" name="session-mode" value="rider" checked={sessionMode === 'rider'} onChange={() => setSessionMode('rider')} />Rider</label><label style={{ display: 'flex', gap: '10px', padding: '10px 0', color: sessionProfile.is_driver ? '#ddd' : '#666', cursor: sessionProfile.is_driver ? 'pointer' : 'not-allowed' }}><input type="radio" name="session-mode" value="driver" disabled={!sessionProfile.is_driver} checked={sessionMode === 'driver'} onChange={() => setSessionMode('driver')} />Driver {!sessionProfile.is_driver && '(not enabled for this account)'}</label></fieldset><button type="button" onClick={() => void confirmSessionMode()} disabled={!sessionMode || loading} style={{ width: '100%', background: '#c8b86a', color: '#111', border: 0, borderRadius: '10px', padding: '13px', fontWeight: '700', cursor: 'pointer', opacity: !sessionMode || loading ? 0.7 : 1 }}>CONTINUE AS {sessionMode ? sessionMode.toUpperCase() : '…'}</button></div></div>}
+      {showSessionChoice && sessionProfile && <div role="dialog" aria-modal="true" aria-labelledby="session-choice-title" style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', background: 'rgba(0,0,0,0.8)' }}><div style={{ width: '100%', maxWidth: '400px', background: '#1a1a1a', border: '0.5px solid #333', borderRadius: '16px', padding: '24px' }}><h2 id="session-choice-title" style={{ color: '#e0e0e0', margin: '0 0 10px', fontSize: '18px' }}>{isExistingReassignment ? 'Choose your new session' : 'How would you like to start this session?'}</h2>{isExistingReassignment && <><p style={{ color: '#aaa', fontSize: '13px', lineHeight: 1.5 }}>Changes have been made to Seatbelt session modes. Select how you would like to start this new session.</p><p style={{ color: '#777', fontSize: '12px', lineHeight: 1.5 }}>*User profile and data are not impacted; this only chooses how the new session starts. Your account information remains safe and secure.</p></>}{error && <p role="alert" style={{ color: '#f87171', fontSize: '13px' }}>{error}</p>}<fieldset style={{ border: 0, padding: 0, margin: '18px 0' }}><legend style={labelStyle}>START THIS SESSION AS</legend><label style={{ display: 'flex', gap: '10px', padding: '10px 0', color: '#ddd', cursor: 'pointer' }}><input type="radio" name="session-mode" value="rider" checked={sessionMode === 'rider'} onChange={() => setSessionMode('rider')} />Rider</label><label style={{ display: 'flex', gap: '10px', padding: '10px 0', color: sessionProfile.is_driver ? '#ddd' : '#666', cursor: sessionProfile.is_driver ? 'pointer' : 'not-allowed' }}><input type="radio" name="session-mode" value="driver" disabled={!sessionProfile.is_driver} checked={sessionMode === 'driver'} onChange={() => setSessionMode('driver')} />Driver {!sessionProfile.is_driver && '(not enabled for this account)'}</label></fieldset><button type="button" onClick={() => void confirmSessionMode()} disabled={!sessionMode || loading} style={{ width: '100%', background: '#c8b86a', color: '#111', border: 0, borderRadius: '10px', padding: '13px', fontWeight: '700', cursor: 'pointer', opacity: !sessionMode || loading ? 0.7 : 1 }}>CONTINUE AS {sessionMode ? sessionMode.toUpperCase() : '…'}</button></div></div>}
     </div>
   )
 }
