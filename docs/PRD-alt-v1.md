@@ -225,23 +225,40 @@ All cancellation fees, when applicable, are charged to the Rider. Drivers never 
 - [P0] After attempts are exhausted, notify Driver and ask whether to allow one extra Rider attempt, YES/NO. Do not make an extra attempt without Driver approval.
 - [P0] If payment remains unresolved, cancel as `payment_failure`; Rider owes a 10% cancellation fee. Start the 168-hour/seven-day recovery window at official cancellation for payment failure.
 - [P0] If Rider later pays during recovery and Company already advanced Driver’s 10% compensation, recovered funds reimburse Company; do not pay Driver twice.
-- [P0] If fee remains unrecovered after 168 hours, Company credits Driver Account Credit with 10% of agreed fare. Rider may receive account points or suspension/termination under a reviewed enforcement policy with notice. Do not use an IP-only block; use account and verified identity controls subject to privacy/legal review.
+- [P0] If fee remains unrecovered after 168 hours, Seatbelt records a company-funded payment of 10% of the agreed fare in Driver Earnings. Rider may receive account points or suspension/termination under a reviewed enforcement policy with notice. Do not use an IP-only block; use account and verified identity controls subject to privacy/legal review.
 - [P0] Send Driver a neutral notice that reconciliation failed, Rider has a recovery window, and the inconvenience is acknowledged without blame or threat.
 - [P0] Distinguish requested, pending, processing, succeeded, failed, provider-confirmed, refunded, and credited outcomes as appropriate. UI success alone is not proof of settlement.
-- [P1] Intended Account Credit behavior: Rider uses it as payment method; Driver can receive funds there, withdraw to bank, or use the balance where supported. Provider/accounting/legal design is required before activation.
-- [Open] Card-funded Account Credit top-up and Stripe-supported custody/ledger approach require a future Stripe walkthrough and eligibility review. Do not describe unavailable wallet features as active.
+- [P1] Use Ride Credit for eligible Rider compensation, Driver Earnings for earned payouts, and Wallet Balance for future user funds with separately defined funding, spending, and withdrawal rules. Provider/accounting/legal design is required before activation.
+- [Open] Card-funded Wallet Balance top-up and Stripe-supported custody/ledger approach require a future Stripe walkthrough and eligibility review. Do not describe unavailable wallet features as active.
 
 ### Sub-journey: Refund requests, disputes, and account actions
+
+- [Approved planning direction] Provide Ride Credit at account creation for Riders and Drivers. See the [refund policy](REFUND-CREDIT-POLICY.md) for eligibility and reconciliation and the [shared review timeline](REFUND-FUNDING-AND-DRIVER-EARNINGS.md#shared-rider-and-driver-review-timeline) for filing windows, proof of delivery, appeals, and recovery. Review the newer 580-foot pickup decision in the v2 reconciliation pass.
 
 - [P0] Rider and Driver can report an issue with trip, timestamp, location, message, or other relevant evidence. A report does not automatically determine fault, refund, warning, suspension, or payment.
 - [P0] A Rider excessive-Driver-delay report may support a later refund even when the fee applied at cancellation; the review criteria are to be defined in the refund policy.
 - [P0] A Driver excessive-Rider-delay report may support review and a possible warning when records show unusually long in-bound waiting with no apparent attempt to reach the vehicle. It does not override the no-payment rule inside the geofence.
 - [P0] Review system-failure cases without automatically faulting either party. Do not infer that a ride did not occur solely from a missing completion flag.
-- [P0] Keep refund, account-credit, and provider-payment outcomes distinct; do not promise processing time controlled by an external provider.
+- [P0] Keep refund, Ride Credit, and provider-payment outcomes distinct; do not promise processing time controlled by an external provider.
 - [P0] Preserve lawful payment-dispute and chargeback rights. No telemetry clause or acknowledgement may purport to waive them.
-- [Open] Define refund eligibility/evidence weighting, reviewer roles, decision and appeal timelines, account points/suspension thresholds, and credit balance/withdrawal rules in the later refund-policy pass.
+- [Approved planning direction] An Auditor makes the final refund-review decision, except where an existing approved refund-credit rule expressly authorizes an Agent outcome. Agent involvement does not itself grant decision or payment authority.
+- [Approved planning direction] Agents are not assigned one-per-ticket-category. A coordinator routes only the analysis tasks needed for the case. Agent findings are handed to the Auditor with the applicable policy version, evidence references, verified facts, inference, unknowns, conflicts, and requested decision; preserve prior versions and do not silently replace earlier findings.
+- [Approved planning direction] Keep ticket status, Agent run/workflow status, and payment/refund transaction status as separate state records and explain them separately to users.
+- [Open] Define the detailed Agent task boundaries, Auditor review steps and access, evidence criteria, decision and appeal timelines, and which exact outcomes (if any) are Agent-authorized. Preserve `docs/REFUND-CREDIT-POLICY.md` as authoritative for current credit/refund permissions: it currently authorizes no Agent to approve or issue credits or monetary refunds; its possible future automation threshold is deferred and requires separate approval and activation.
+- [Open] Define ticket assignment/queues, user-facing status labels, response targets, appeal handling, and how ticket decisions map to payment-provider outcomes.
 
 ## User Journey 6: User understands policies and controls
+
+### Sub-journey: My Tickets and searchable resources
+
+- [Approved planning direction] Use **Settings → Support → Tickets** with **Inbox**, **Outbox**, and **Status** tabs. Provide order actions in Ride History and reuse the approved reason lists across entry points. See [Support tickets and ride request reasons](SUPPORT-TICKET-REASONS.md).
+
+- [Approved planning direction] Users can open **Settings → My Tickets** to submit a support ticket and review only their own tickets, user-visible updates, current status, and any action needed from them.
+- [Approved planning direction] Ticket categories include **General Question**, **Request / Feature Suggestion**, **Feedback**, and ride/refund issue reporting. A ticket may link to a ride or payment record where relevant; ticket state remains separate from ride state and payment/refund processing state.
+- [Approved planning direction] Provide a searchable resource area for current user-facing policies, rules, instructions, FAQs, and selected authoritative external resources (such as official government or service-provider pages). Keep source, applicable version/date, and external URL visible so users can identify what guidance they are reading.
+- [Approved planning direction] Explain the public-facing support workflow and ticket statuses in plain language without exposing proprietary agent prompts, internal staff notes, private case evidence, security controls, fraud signals, or internal decision thresholds.
+- [Approved planning direction] Role and employee-workflow documents use Markdown. Each role document begins with its basis, rules, and instructions, and ends with the job description, experience, and education requirements. Internal role documents and work instructions are access-restricted; they are not automatically included in the public resource search.
+- [Open] Define user-visible ticket statuses, whether users can add evidence/reply after submission, how appeals are filed, resource ownership/versioning, search scope, and which approved documents or external sites are indexed.
 
 ### Sub-journey: Privacy and notices
 
@@ -264,7 +281,7 @@ All cancellation fees, when applicable, are charged to the Rider. Drivers never 
 - Pickup wait is 10 minutes and geofence 0.1 miles/0.16 km; outcomes depend on initiator, Rider location, and elapsed time as specified above.
 - System recovery uses 30 seconds, three requests/attempts, and then recovery/system-failure state.
 - Accommodation status is operational and user-selected, not diagnostic.
-- Account Credit is intended as Rider payment method and Driver deposit/withdrawal destination; mechanics remain subject to provider/accounting design.
+- Keep Ride Credit, Wallet Balance, and Driver Earnings distinct. Wallet and payout mechanics remain subject to provider and accounting design.
 
 ## 4b. Conflicts reserved for later document-by-document review
 
@@ -280,7 +297,7 @@ This list identifies existing conflicts; it does not weaken the approved rules i
 ## 4c. Dependencies and review notes
 
 - Address lookup, maps, live location, messaging, notifications, and ride-state updates depend on reliable APIs and explicit failure recovery.
-- Payment setup, later charges, Account Credit, Driver disbursement, fee recovery, refunds, and Company compensation need provider feasibility, accounting, and legal review. This PRD records intended behavior, not current Stripe capability or activation.
+- Payment setup, later charges, Ride Credit, Wallet Balance, Driver disbursement, fee recovery, refunds, and Company compensation need provider feasibility, accounting, and legal review. This PRD records intended behavior, not current Stripe capability or activation.
 - GPS, accommodation, identity enforcement, retention, suspension, payments, refunds, liability, and cancellation terms require privacy/legal review before policy publication.
 - Inspect current implementation before assigning build work or describing a requirement as live.
 
@@ -288,9 +305,9 @@ This list identifies existing conflicts; it does not weaken the approved rules i
 
 1. Personal Driver agreement expiry, pickup tolerance, scheduled requests, and priority alerts.
 2. Gold membership: Gold Drivers may view multiple ride opportunities during an active ride; whether they may also negotiate or accept future work then remains undecided.
-3. Refund evidence criteria, review process, decision/appeal timelines, and refund mechanism.
+3. Refund evidence criteria, detailed Auditor review instructions, appeal process/timelines, and refund mechanism; the Auditor final-decision rule and the narrow exception for any expressly authorized Agent outcome are recorded in this version.
 4. Scheduled-ride transition into en-route state and any edit cutoff before Driver travel.
-5. Account Credit funding, redemption, withdrawal, ledger, and provider eligibility.
+5. Wallet Balance funding and withdrawal, Ride Credit redemption, ledger design, and provider eligibility.
 6. How to verify physical ride completion when API/system confirmation fails and how both parties are notified.
 7. Final legal/privacy treatment for location, event records, accommodations, payment recovery, suspension, and compensation disclosures.
 8. Reconcile early Driver completion distance-based fare review with the no-payment/full-refund outcome for an unjustified unilateral end of service.
@@ -304,6 +321,7 @@ This list identifies existing conflicts; it does not weaken the approved rules i
 - Local User Acknowledgment: `docs/source-policy/md/Seatbelt_User_Acknowledgment_Agreements.md`.
 - Local published legal copies: `public/legal/Terms-of-Service.md` and `public/legal/Privacy-Policy.md`.
 - Product-owner decisions recorded in this planning conversation through 2026-11-19.
+- External architecture reference: Project-JD-CDIT-MAO `docs/requirements/PRD-v4.md`, `README.md`, `AGENTS.md`, and `docs/architecture/actionrelay-architecture.svg`, reviewed for ticket ownership, role boundaries, versioned handoffs, and recovery patterns. This reference does not import CDIT's agent count, role permissions, prototype behaviors, or data into Seatbelt.
 
 ---
 

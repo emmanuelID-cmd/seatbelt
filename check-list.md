@@ -91,10 +91,27 @@ Last reviewed: 2026-11-14. This is a living record of the project, including wor
 
 - [x] **Completed —** Implement local accepted-ride payment creation/reservation, provider-event reconciliation, hosted payment-method/portal routes, Driver payout onboarding, subscriptions, private inbox, and preference-aware generic notifications.
 - [ ] **Incomplete —** Configure and test Stripe test/live keys, billing URL, webhook secrets and ordering, products/prices, portal restrictions, Connect, payments, payouts, bank-method enablement, pause/resume compensation, and provider failure handling.
-- [x] **Completed —** Record the approved managed-credit policy and proposed request statuses in [the refund-credit policy](docs/REFUND-CREDIT-POLICY.md). The policy is committed locally; implementation remains pending.
-- [ ] **Not started —** Implement the managed credit ledger, balance/redemption, one-credit-per-ride atomic/idempotent issuance, linked audit trail, rider-visible resolution statuses, and cumulative-activity review controls. The amount/window for a cumulative limit has not been approved.
-- [ ] **Not started —** Activate refund-agent automation. A future separately approved agent may issue only a verified full eligible account credit up to $20 per ride; credits above $20 and all original-payment refunds require human review. Until activation, compensation requests require human review.
-- [ ] **Incomplete —** Define eligible amounts, reviewer authority, credit funding/use/expiry, provider refund and chargeback reconciliation, and audit retention; obtain attorney/payment review before activation.
+- [x] **Completed —** Record the approved Ride Credit policy and proposed request statuses in [the refund-credit policy](docs/REFUND-CREDIT-POLICY.md). The policy is committed locally; implementation remains pending.
+- [ ] **Not started —** Implement the Ride Credit ledger, balance/redemption, one-credit-per-ride atomic/idempotent issuance, linked audit trail, rider-visible resolution statuses, and cumulative-activity review controls. The amount/window for a cumulative limit has not been approved.
+- [ ] **Not started —** Activate refund-agent automation. A future separately approved agent may issue only a verified full eligible Ride Credit up to $20 per ride; credits above $20 and all original-payment refunds require human review. Until activation, compensation requests require human review.
+- [ ] **Pending implementation and release review —** Provide non-expiring Ride Credit at sign-up, implement the approved refund and Driver recovery rules, verify Stripe and chargeback reconciliation, define audit retention, and complete attorney/payment review.
+
+### Open decisions — Refund Auditor, tickets, and resources
+
+Working draft: [Refund Auditor role and review guide](docs/roles/REFUND-AUDITOR.md).
+
+- [ ] Define evidence standards by ride event, including pickup delay, arrival and geofence outcomes, premature completion, early termination, route changes, and system failure. Set how missing, conflicting, or circumstantial evidence affects investigation, refunds, warnings, and findings.
+- [ ] Define what location evidence is recorded for delay review, including sample frequency, accuracy, gaps, permitted access, and retention. Confirm the timestamp source that anchors the initial ETA calculation.
+- [ ] Define Auditor assignment, access, independence, conflict handling, escalation, decision records, audit duties, staffing timing, experience, education, and training.
+- [ ] Define ticket intake, category routing, assignment queues, user-visible statuses, response targets, notifications, and how users reply, add evidence, or request withdrawal.
+- [x] Record the approved appeal grounds, deadlines, independent reviewer authority, and ticket status notices. See the [shared review timeline](docs/REFUND-FUNDING-AND-DRIVER-EARNINGS.md#shared-rider-and-driver-review-timeline) and [ticket notices](docs/SUPPORT-TICKET-REASONS.md#ticket-status-updates-and-notices).
+- [ ] Define eligibility and resolution handling within the existing refund-credit policy, including when to request more information, who issues an approved resolution, and how failed or uncertain transactions are reconciled. Track the existing Phase 5C entries for payment and credit dependencies.
+- [ ] Define future Agent tasks, triggers, evidence access, handoff contents, and stop conditions. Track automation approval separately in Phase 5C.
+- [ ] Define ownership, approval, versioning, search coverage, public workflow summaries, and official external links for Resources. Verify privacy and access boundaries for ticket records, employee instructions, and public resources before release.
+
+### Deferred — Department workflows and operational governance
+
+- [ ] Define Seatbelt's initial role instructions and workflows directly as each role is needed. As departments form, use [Organizational Roles, Workflows, and Operational Governance](C:/Users/dejes/Downloads/roles_and_operational_governance.md) as an internal planning reference. Adapt its division of responsibilities to Seatbelt: department leads own daily procedures, HR or People Operations standardizes role descriptions, and operations leadership sets shared standards and coordinates handoffs across teams. Assign these responsibilities as staffing grows.
 
 ## Phase 5D — Location, identity, and integrations
 

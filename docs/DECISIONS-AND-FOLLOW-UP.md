@@ -311,14 +311,160 @@ Status: Approved scope / Implemented locally / Unverified
 
 Status: Approved policy / Credit workflow pending implementation and activation / Agent automation deferred / Attorney review required
 
-- Requirement: Offer a Rider the choice of an eligible account credit or a request for an original-payment refund. Allow at most one completed credit per eligible ride, for the full approved eligible amount; no arbitrary partial awards, split credits, duplicate credits or threshold splitting.
+- Requirement: Offer a Rider the choice of an eligible Ride Credit or a request for an original-payment refund. Allow at most one completed credit per eligible ride, for the full approved eligible amount; no arbitrary partial awards, split credits, duplicate credits or threshold splitting.
 - Requirement: Credits over $20 per ride and every original-payment refund require human review. While agent automation is deferred, all issuance is human-reviewed; the $20-or-less automated-credit threshold is a future boundary, not current authorization.
 - Requirement: Verify the requesting Rider, ride/payment identifiers, eligibility, authorized amount/currency and prior credits/refunds before issuance. Enforce one credit per ride atomically and idempotently; keep a unique linked transaction and approval audit trail. Reconcile uncertain transactions and prior compensation before retrying or switching resolution methods.
 - Requirement: Distinguish submitted, under-review, approved, processing, credited/refunded, declined and failed/reconciliation-required outcomes. Request submission or approval is not proof of issuance. Preserve the general-reason and appeal process and non-waivable payment rights.
 - Requirement: Review cumulative account activity and flag unusual patterns across rides; no cumulative dollar limit, time window or automatic denial threshold is set by this approval.
 - Affected files: `docs/REFUND-CREDIT-POLICY.md`, both Terms Markdown copies, `docs/PHASE-PLAN.md` and `docs/FULL-PLATFORM-HANDOFF.md`.
-- Implementation note: Existing support requests and provider-confirmed refund reporting do not implement an account-credit ledger, balance, redemption or issuance workflow. Those remain pending; this update does not issue compensation, change application behavior, apply a migration or activate an agent.
+- Implementation note: Existing support requests and provider-confirmed refund reporting do not implement a Ride Credit ledger, balance, redemption or issuance workflow. Those remain pending; this update does not issue compensation, change application behavior, apply a migration or activate an agent.
 - Open questions: Define eligible-amount rules, authorized reviewer permissions, funding/accounting, credit use/expiry/transfer terms, cumulative review settings, provider/dispute reconciliation and audit retention before activation. Attorney/payment review remains required.
+
+## Refund Policy Lifecycle and Ticket Review — 2026-11-20
+
+Status: Approved product rules / refund-review operations deferred / attorney and privacy review required before public policy use
+
+### Approved product rules
+
+- Requirement: No ride fare is charged before `ride_completion = in-progress`, including for a Personal Driver agreement. Saving a payment method is not a ride charge.
+- Requirement: If a ride is cancelled before it enters progress, calculate and charge only the applicable cancellation fee once. Do not capture the full ride fare and then refund the difference. Cancellation-fee treatment follows the approved cancellation rules; it is distinct from a fare refund.
+- Requirement: A Rider is the only party who can receive a refund of a Rider-paid ride fare. Drivers do not pay ride fares and are not refund recipients. Drivers may submit reports about Rider conduct, delay, or events; any resulting warning, account review, or eligible Driver payment is handled separately from Rider fare refunds.
+- Requirement: Preserve the existing approved Ride Credit and refund safeguards in `docs/REFUND-CREDIT-POLICY.md`, including one credit per eligible ride, full approved eligible amount, duplicate-compensation controls, human review, transaction records, and non-waivable payment rights. This decision-log entry does not replace or weaken that policy.
+- Requirement: Refund reports may include video/audio evidence, in-app or other text messages, trip records, timestamps, and other verifiable evidence. If direct evidence is missing, Seatbelt may investigate and consider circumstantial evidence when it reasonably supports the report. A report alone does not establish entitlement or fault.
+
+### Deferred operational decisions
+
+- Deferred: Design the refund/support ticket service using the account types and backend-style separation described for the CDIT Pursuit project, then map them to Seatbelt. Define intake, assignment, access permissions, evidence handling, audit history, decision states, and notifications before implementation.
+- Deferred: Define the auditor role and when it is introduced as Seatbelt hires; specify independence, access scope, escalation authority, and audit obligations.
+- Deferred: Define the appeal chain, including whether a Rider can appeal a Tier 1 decision to Tier 2, what qualifies for escalation, who can decide at each tier, and whether further levels exist.
+- Deferred: Define evidence standards and decision criteria for circumstantial evidence, including what supports opening an investigation versus approving a refund, issuing an account warning, or finding a policy violation.
+- Deferred: Complete refund eligibility criteria by lifecycle scenario: excessive Driver delay after Rider cancellation, arrival/geofence cancellation, premature or disputed completion, in-ride early termination, route-change pro-rating, and system/API failure after a potentially completed trip.
+- Deferred: Define reviewer response targets, appeal submission window, evidence retention/access rules, and how a refund decision maps to original-payment refund versus Ride Credit, while preserving the existing approved credit/refund policy.
+
+- Affected files: `docs/DECISIONS-AND-FOLLOW-UP.md`; later reconciliation of `docs/REFUND-CREDIT-POLICY.md`, `docs/Terms-of-Service.md`, `docs/Privacy-Policy.md`, and ticketing design documents.
+- Implementation note: This entry records product decisions and deferred design work only. It does not change payment behavior, issue a refund or credit, create a ticketing system, or publish a legal policy. Provider capabilities and payment timing for the one-time cancellation-fee charge must be confirmed before implementation.
+- Attorney/privacy review: Required before publishing rules that address payment disputes/refunds, location/timestamps, audio/video evidence, evidence retention, auditor access, or account enforcement.
+
+## Ticket Workflow, Auditor Authority, and Searchable Resources — 2026-11-21
+
+Status: Approved planning direction / detailed role instructions and workflow states remain open
+
+### Approved planning direction
+
+- Requirement: Users can open **Settings → My Tickets** to submit a support ticket and view only their own tickets, user-visible updates, current status, and actions needed from them.
+- Requirement: Ticket categories include **General Question**, **Request / Feature Suggestion**, **Feedback**, and ride/refund issue reporting. Link a ticket to ride or payment records only where relevant and authorized.
+- Requirement: The Auditor makes the final refund-review decision, except where an existing approved refund-credit rule expressly authorizes an Agent outcome. Agent involvement alone grants no decision or payment authority.
+- Requirement: Agents are not assigned one per ticket category. A coordinator routes only the analysis tasks needed for the case. Agent output is a traceable handoff with policy version, evidence references, verified facts, inferences, unknowns, conflicts, and the requested human decision. Preserve earlier versions and do not silently overwrite findings.
+- Requirement: Keep ticket status, Agent workflow/run status, ride status, and payment/refund transaction status distinct. User-facing status must not imply that a refund has been paid before the provider confirms it.
+- Requirement: Create and maintain policy, employee-role, and help documents as Markdown. Role documents start with the basis, rules, and instructions, and end with the job description, experience, and education requirements.
+- Requirement: Provide a user-searchable resource area for approved user-facing policies, rules, instructions, FAQs, and selected authoritative external sources. A public overview may explain how support tickets are handled without revealing proprietary or security-sensitive operations.
+- Requirement: Restrict internal role documents, work instructions, private case evidence, internal notes, Agent prompts, fraud signals, security controls, and internal decision thresholds from the public resource search.
+- Requirement: The CDIT ActionRelay PRD, README, AGENTS instructions, and architecture diagram are reference material for ticket ownership, bounded handoffs, version history, and recovery only. Do not import their six-agent count, account permissions, prototype rules, or data into Seatbelt without a separate decision.
+- Requirement: Preserve the current `docs/REFUND-CREDIT-POLICY.md` permissions. It presently authorizes no Agent to approve or issue credits or monetary refunds; the possible future automation threshold remains deferred and requires separate approval and activation.
+
+### Deferred design work
+
+- Deferred: Define user-visible ticket statuses, internal assignment/queues, role-specific access, response targets, evidence-request and reply behavior, and appeal handling.
+- Deferred: Define the Refund Auditor’s step-by-step review instructions, evidence criteria, decision record, escalation boundaries, and job description, experience, and education requirements before creating the role’s Markdown document.
+- Deferred: Decide which minimal Agent tasks are needed for refund cases, when each is invoked, what evidence it can access, what it must return, and when it must stop and hand off.
+- Deferred: Define resource ownership, approval/versioning, search scope, accessible public summaries, and which external official pages are linked or indexed.
+- Affected files: `docs/DECISIONS-AND-FOLLOW-UP.md` and `docs/PRD-alt-v1.md`; later role and resource documents will be Markdown. Do not modify the original `docs/PRD.md` or existing refund-credit permissions as part of this planning entry.
+- Implementation note: Planning only. No ticket system, resource search, Agent, employee role document, policy permission, or application behavior was implemented or activated.
+- Privacy/security review: Before public release, confirm access separation between the Rider/Driver’s own ticket view, Auditor work areas, internal documents, and publicly searchable resources.
+
+## Cost Analysis
+
+Status: Deferred planning estimate / provider configuration and production usage not finalized
+
+All amounts below are USD published list prices checked on 2026-11-21. Prices can change and may exclude tax. They are planning references, not vendor quotes or a production budget. Actual charges depend on the selected plans, payment flow, traffic, retention, and negotiated terms.
+
+### Current website baseline estimate
+
+| Cost area | Published estimate | Assumptions and cost behavior |
+| --- | ---: | --- |
+| Web hosting — Vercel Pro | $20/month | Includes $20 of monthly usage credit; usage beyond the credit may add charges. The free Hobby plan is limited to personal, noncommercial use. Actual Seatbelt plan and usage are not verified here. |
+| Database, authentication, and realtime — Supabase Pro | $25/month | Includes $10/month in compute credits, enough for one Micro compute instance. Additional projects/compute and usage beyond included quotas can raise the bill. |
+| **Website baseline** | **About $45/month** | One Vercel Pro subscription plus one Supabase Pro organization/project at the included Micro level, before overages, taxes, custom add-ons, and any other provider. This is a floor for this example, not a forecast or a claim about current account billing. |
+
+Vercel and Supabase usage can grow with active sessions, location-update frequency, realtime message fan-out, database reads/writes, media storage, and network egress. Vercel has spend-management controls; Supabase paid plans support spend caps. Set and verify limits before production traffic.
+
+### Other known or usage-based cost estimates
+
+| Cost area | Published estimate | Assumptions and cost behavior |
+| --- | ---: | --- |
+| Transactional email — Resend candidate | Free: 3,000 emails/month, 100/day; Pro: $20/month for 50,000/month, then $0.90 per additional 1,000 | Provider is not confirmed. Pro would make the illustrative Vercel + Supabase + Resend baseline about $65/month before variable usage and taxes. |
+| Web maps — Mapbox candidate | First 50,000 map loads/month free; $5 per 1,000 in the next 50,000-load tier | A 100,000-load month is approximately $250 for map loads under the listed tier. Map loads are billable per map initialization; route and address requests are separate products. |
+| Directions — Mapbox candidate | First 100,000 requests/month free; then $2 per 1,000 in the 100,001–500,000 tier | At 200,000 requests, the listed over-free-tier portion is approximately $200. Traffic-aware routes, matrix/map-matching calls, and geocoding may have separate quotas and prices. |
+| Card processing — Stripe US domestic online card example | 2.9% + $0.30 per successful card transaction | Illustratively, a $24 charge costs about $1.00 to process; a $50 charge costs $1.75. International cards, currency conversion, payment method, account configuration, and custom pricing can change the amount. |
+| Stripe Connect payouts — configuration-dependent | If Seatbelt controls connected-account pricing: $2 per monthly active connected account plus 0.25% + $0.25 per payout. If Stripe handles pricing for connected accounts, Stripe lists no additional platform account or payout-volume fees under that model. | These are different Connect models, not costs to add together. The current Seatbelt Stripe account and charge/payout architecture must be verified before budgeting. Instant or cross-border payouts can add fees. |
+| Stripe card refunds and disputes | Standard pricing lists no fee to issue card refunds, but original processing, Connect, and currency-conversion fees are not returned. A received dispute is listed at $15; manually countering it is another $15, returned if won. | Applicable fees depend on the actual Stripe agreement and payment type. A refund does not necessarily prevent a later card dispute. |
+| Apple Developer Program — future iOS distribution | $99/year | Separate from hosting and backend costs; enrollment and eligibility terms apply. |
+| Google Play Console — future Android distribution | $25 one-time registration fee | Separate from hosting and backend costs. |
+| Flutter SDK | $0 license fee | Flutter is free and open source. This does not include development labor, platform accounts, hosting, APIs, or third-party package services. |
+
+### Volume illustration and presently unpriced items
+
+- Location volume illustration: 100 online Drivers sending one location update every 10 seconds for four hours per day would generate about 4.32 million Driver location updates in a 30-day month, before delivering those updates to Riders. This is a request/data-volume illustration, not a dollar estimate; realtime fan-out and retention choices affect actual provider charges.
+- Custom domain: Seatbelt already records `https://useseatbelt.com`; the registrar, renewal date, and current renewal price have not been verified, so no domain amount is included.
+- SMS, identity verification, background checks, camera/audio or other media storage, advanced backups, observability, and analytics: provider, usage unit, retention, and/or account configuration are not settled. Obtain current provider pricing once scope and expected volume are known.
+- Wallet Balance and Driver payouts: no cost estimate is approved. Confirm the permitted Stripe product and funds-flow design first; payment processing, connected-account, payout, dispute, and ledger requirements may each affect cost.
+- Development and ongoing support labor, legal review, insurance, taxes, customer-support staffing, and business operations: no reliable figure can be stated without vendor quotes, staffing assumptions, and launch scope. These are excluded from the $45/month infrastructure example and may be material costs.
+
+### Official price references checked 2026-11-21
+
+- [Vercel pricing](https://vercel.com/pricing) and [Vercel Pro billing](https://vercel.com/docs/plans/pro-plan/billing)
+- [Supabase pricing](https://supabase.com/pricing) and [Supabase compute pricing](https://supabase.com/docs/guides/platform/manage-your-usage/compute)
+- [Mapbox pricing](https://www.mapbox.com/pricing)
+- [Resend pricing](https://resend.com/pricing)
+- [Stripe standard pricing](https://stripe.com/pricing) and [Stripe Connect pricing](https://stripe.com/connect/pricing)
+- [Apple Developer Program](https://developer.apple.com/programs/)
+- [Google Play Console registration](https://support.google.com/googleplay/android-developer/answer/6112435)
+- [Flutter FAQ and license information](https://docs.flutter.dev/resources/faq)
+
+### Deferred decisions and budgeting inputs
+
+- Deferred: Confirm which Vercel, Supabase, Mapbox, email, SMS, identity, camera-storage, monitoring, and payment products are actually selected and which accounts Seatbelt already pays for.
+- Deferred: Build a low/base/high monthly operating estimate using expected monthly active Riders and Drivers, rides, average ride price, location-update cadence and duration, realtime recipients, map loads, directions/geocoding requests, emails/SMS, media volume and retention, refunds, disputes, and payouts.
+- Deferred: Set provider budgets, alerts, and usage caps where available; identify who monitors invoices and responds to unexpected growth.
+- Deferred: Obtain written quotes for unpriced services and professional/legal/insurance costs before using this estimate as a launch budget.
+- Affected file: `docs/DECISIONS-AND-FOLLOW-UP.md`; revisit the estimate in the applicable PRD and provider setup documentation after these assumptions are approved.
+- Implementation note: This entry does not select or purchase a plan, configure a provider, change application code, or authorize spending.
+
+## Pickup Boundary and Location Evidence
+
+Status: Approved for refund planning / release verification pending
+
+- The pickup cutoff is 580 feet (176.784 meters), inclusive. Compare measured distance in feet or meters. Truncate miles or kilometers downward for display.
+- During a tracking outage, use the last reliable reading and estimated walking time as evidence alongside other available records. If Driver arrival is verified and the Rider's position remains uncertain, apply the lower fee for the actual cancellation initiator. See the [Refund Auditor guide](roles/REFUND-AUDITOR.md#pickup-boundary-and-uncertain-location).
+- Reconcile the earlier 0.1-mile cutoff in PRD-alt-v1 and affected cancellation documents during the v2 policy review.
+
+## Drop-Off Confirmation and Completion Review
+
+Status: Approved planning decision / implementation pending
+
+- Arrival prompts the Driver to confirm that the Rider has exited. Set `ride_completion = TRUE` after the Driver confirms drop-off. Routine completion requires no separate Rider confirmation.
+- If the Driver forgets to confirm, keep completion pending and remind the Driver. Unresolved cases go through trip record review and verification of the actual drop-off.
+- Allow the Driver to record a Rider-requested early drop-off and confirm after the Rider exits. Preserve the full agreed fare for a Rider-requested early drop-off or verified fulfillment at the agreed destination.
+- Require confirmation of drop-off at the agreed location when an exact drop-off accommodation applies. The ordinary 50-foot tolerance does not satisfy this requirement.
+- A completed ride remains open to dispute. Apply the [Auditor's completion review procedure](roles/REFUND-AUDITOR.md#disputed-or-forgotten-ride-completion) when completion is premature, disputed, or missing.
+
+## Justified Safety Stop During a Ride
+
+Status: Approved refund rule
+
+- If the Auditor finds that the Driver was justified in ending an in-progress ride for safety, the Driver receives the pro-rated fare for the portion actually driven. Refund any prepaid fare for the unused portion to the Rider. No cancellation fee applies.
+- Decide whether the stop was justified separately from whether either party violated a conduct rule. See the [Refund Auditor guide](roles/REFUND-AUDITOR.md#justified-safety-stop-during-a-ride).
+
+## Complaints and liability language for counsel review
+
+- Approved product direction: Accept private complaints and honest ratings or reviews. Investigate conduct separately from refund eligibility and apply existing ride, accommodation, cancellation, or billing rules when supported.
+- Counsel review before any Terms change: Draft a narrow limitation addressing independent acts outside Seatbelt's control, including malicious acts where a limitation is permissible. Preserve users' available legal remedies against Drivers or Seatbelt and their ability to report concerns and publish honest reviews. Preserve Seatbelt's responsibilities for its own conduct, vetting, safety response, and billing. A Driver's role in initiating an incident does not determine legal responsibility on its own.
+
+## Deferred Agent responsibility for duplicate charges
+
+- Approved refund rule: A charge first appearing or changing after the original filing window begins gets a fresh 72-hour window from proof of delivery of the new or changed charge notice. Use the same Ride Order and link it to the existing refund case when there is one. Seatbelt can start a correction for a verified duplicate without waiting for a Rider request.
+- Deferred Agent task: After separate activation, check the Ride Order number and transaction history. Verify that two settled charges cover the same obligation. Rule out pending authorizations, valid separate charges, and refunds or payment disputes that already cover the excess. Send the verified amount and supporting records for human review.
+- Original-payment refunds always require human review. An Agent may issue Ride Credit only after separate activation, when the Rider chooses it and the full eligible amount is $20.00 or less. Do not split a larger correction to fit the limit. Preserve the Driver's earned fare.
 
 ## VERY IMPORTANT — External AGENTS.md Update
 
