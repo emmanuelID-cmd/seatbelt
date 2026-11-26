@@ -12,3 +12,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 When adding or changing routes or session-mode navigation, read the project-local
 [Universal Navigation skill](.agents/skills/universal-navigation/SKILL.md).
+
+## Pre-push documentation review
+
+Before every authorized push, review the outgoing changes against the project
+`AGENTS.md`, `README.md`, the current approved PRD version, the designated project
+handoff (`HANDOFF-PROJECT.md` or the established project handoff file),
+`check-list.md`, every file under `docs/guidance/` and `docs/roles/`, and any
+other project documents affected by the changes. Update each document that
+needs a correction or addition, and add any missing documentation required by
+the approved scope. Review unaffected files for accuracy.
+
+Before pushing, inspect the final outgoing diff and confirm the required
+documentation updates are included. If a required file or update was missed,
+complete the documentation and repeat the review before pushing. Follow the
+existing authorization rules for staging, committing, and pushing.
