@@ -198,7 +198,7 @@ export default function LoginPage() {
           method: 'POST',
           body: JSON.stringify({ action: 'activate_driver_mode' }),
         })
-        router.push(activation.activated ? '/feed' : activation.identityStatus !== 'verified' ? '/verify-identity' : activation.driverLicenseStatus !== 'verified' || !activation.driverLicenseExpiresOn ? '/verify-identity?purpose=driver_license' : '/driver-eligibility')
+        router.push(activation.activated ? '/feed' : '/driver-eligibility')
         return
       }
 

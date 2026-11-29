@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import AccountPage from '@/components/AccountPage'
+import { useAccount, ResourceState } from '@/app/profile/settings/_components'
+import { driverRequirements } from '@/lib/driverAccess'
 import { supabase } from '@/lib/supabase'
 
 type DocumentStatus = 'not_submitted' | 'pending' | 'approved' | 'rejected' | 'expired'
@@ -20,6 +24,7 @@ type EligibilityResponse = {
   identityStatus: string
   driverLicense: { status: string; expiresOn: string | null; expiryConfigured: boolean }
   eligibility: Eligibility | null
+  activated?: boolean
   error?: string
 }
 
@@ -65,6 +70,8 @@ function fileError(file: File | null) {
 
 export default function DriverEligibilityPage() {
   const router = useRouter()
+  const account = useAccount()
+  const [checking, setChecking] = useState(false)
   const [eligibility, setEligibility] = useState<Eligibility | null>(null)
   const [identityStatus, setIdentityStatus] = useState('not_started')
   const [driverLicense, setDriverLicense] = useState<EligibilityResponse['driverLicense']>({ status: 'not_started', expiresOn: null, expiryConfigured: false })
@@ -77,6 +84,7 @@ export default function DriverEligibilityPage() {
   const [uploading, setUploading] = useState<DocumentType | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [systemError, setSystemError] = useState('')
+  const [loadError, setLoadError] = useState('')
 
   const authorizedRequest = useCallback(async (body?: Record<string, unknown>) => {
     const { data: { session } } = await supabase.auth.getSession()
@@ -98,13 +106,15 @@ export default function DriverEligibilityPage() {
   const refreshStatus = useCallback(async () => {
     try {
       const data = await authorizedRequest()
+      setSystemError('')
+      setLoadError('')
       setEligibility(data.eligibility)
       setIdentityStatus(data.identityStatus)
       setDriverLicense(data.driverLicense)
       setRegistrationExpiry(data.eligibility?.registration.expiresOn || '')
       setInsuranceExpiry(data.eligibility?.insurance.expiresOn || '')
     } catch (requestError) {
-      setSystemError(requestError instanceof Error ? requestError.message : 'Driver eligibility is temporarily unavailable. Please try again later.')
+      setLoadError(requestError instanceof Error ? requestError.message : 'Driver eligibility is temporarily unavailable. Please try again later.')
     } finally {
       setLoading(false)
     }
@@ -201,20 +211,38 @@ export default function DriverEligibilityPage() {
   }
   const errorMessages = Object.values(fieldErrors)
 
-  if (loading) return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#111', color: '#777' }}>Loading Driver Eligibility...</main>
-
+  const details = account.data?.details
+  const requirements = driverRequirements({
+    detailsComplete: Boolean(details?.legal_name && details.address_line1 && details.city && details.postal_code && details.date_of_birth),
+    identityStatus, license: { status: driverLicense.status, expiresOn: driverLicense.expiresOn },
+    registration: { status: registration?.status || 'not_submitted', expiresOn: registration?.expiresOn || null },
+    insurance: { status: insurance?.status || 'not_submitted', expiresOn: insurance?.expiresOn || null },
+    overallStatus: eligibility?.overallStatus || 'incomplete',
+  })
+  async function checkAccess() {
+    setChecking(true); setSystemError('')
+    try {
+      const result = await authorizedRequest({ action: 'activate_driver_mode' })
+      if (result.activated) { router.push('/feed'); return }
+      await Promise.all([refreshStatus(), account.refresh()])
+    } catch (cause) { setSystemError(cause instanceof Error ? cause.message : 'Driver access could not be checked. Try again.') }
+    finally { setChecking(false) }
+  }
   return (
-    <main style={{ minHeight: '100vh', background: '#111', color: '#e0e0e0', padding: '16px' }}>
-      <div style={{ maxWidth: '500px', margin: '0 auto' }}>
-        <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <button type="button" onClick={() => router.push('/profile')} aria-label="Back to profile" style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '22px', cursor: 'pointer' }}>←</button>
-          <h1 style={{ margin: 0, fontSize: '18px' }}>Driver Eligibility</h1>
-        </header>
-
+    <AccountPage title="Driver Eligibility" back="/profile">
+      <ResourceState loading={loading || account.loading} error={account.error || loadError} retry={() => Promise.all([refreshStatus(), account.refresh()])}>
+        <section className="panel" aria-label="Driver access">
+          <h2>{requirements.length ? 'Driver setup: limited access' : 'Driver requirements complete'}</h2>
+          <p>Complete and maintain all requirements before providing rides. Setup remains available; posting as a Driver and sending offers require full eligibility.</p>
+          {account.data && !account.data.profile.is_driver && <p role="status">Driver mode is not enabled for this account. <Link href="/profile/settings/support">Contact support</Link>.</p>}
+          {account.data && account.data.preferences.account_state !== 'active' && <p role="status">Your account must be active. <Link href="/profile/settings/account">Review account status</Link>.</p>}
+          <ul>{requirements.map(item => <li key={item.name}><strong>{item.name}</strong>: {statusLabel(item.status)}. <Link href={item.href}>{item.action}</Link></li>)}</ul>
+          <div className="button-row"><button className="primary-button" disabled={checking || submitting} onClick={() => void checkAccess()}>{checking ? 'Checking access...' : 'Check access and enter Driver Feed'}</button><Link href="/profile/settings">Return to session settings</Link></div>
+        </section>
         <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
           <h2 style={{ margin: '0 0 10px', fontSize: '16px' }}>New York Driver documents</h2>
           <p style={{ margin: '0 0 12px', color: '#aaa', fontSize: '13px', lineHeight: 1.5 }}>Upload your current New York vehicle registration and proof of insurance. Documents remain private and are not visible on your public profile.</p>
-          <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>PDF, JPEG, or PNG only. Maximum 10 MB per document. Your Driver access remains unavailable while verification is pending; Rider mode remains available.</p>
+          <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>PDF, JPEG, or PNG only. Maximum 10 MB per document. Restricted Driver actions remain unavailable while verification is pending. Use session settings to choose Rider mode.</p>
           <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>Incomplete document uploads are scheduled for deletion within 72 hours. Submitted documents remain private while awaiting review.</p>
           {(errorMessages.length > 0 || systemError) && (
             <div role="alert" aria-live="assertive" style={{ marginBottom: '16px', border: '1px solid #f87171', borderRadius: '10px', background: '#2a1a1a', padding: '12px 14px', color: '#fecaca', fontSize: '13px', lineHeight: 1.5 }}>
@@ -246,7 +274,7 @@ export default function DriverEligibilityPage() {
               onExpiryChange={value => onExpiryChange('registrationExpiry', value)}
               onFileChange={event => onFileChange('registrationFile', event)}
               uploading={uploading === 'registration'}
-              disabled={submitting}
+              disabled={submitting || checking}
             />
             <DocumentUploadCard
               idPrefix="insurance"
@@ -261,14 +289,14 @@ export default function DriverEligibilityPage() {
               disabled={submitting}
             />
 
-            <button type="submit" disabled={submitting} style={{ width: '100%', marginBottom: '10px', border: 'none', borderRadius: '10px', padding: '13px', background: '#c8b86a', color: '#111', fontWeight: '700', cursor: submitting ? 'wait' : 'pointer', opacity: submitting ? 0.7 : 1 }}>
+            <button type="submit" disabled={submitting || checking} style={{ width: '100%', marginBottom: '10px', border: 'none', borderRadius: '10px', padding: '13px', background: '#c8b86a', color: '#111', fontWeight: '700', cursor: submitting ? 'wait' : 'pointer', opacity: submitting ? 0.7 : 1 }}>
               {submitting ? 'SUBMITTING DOCUMENTS...' : 'SUBMIT DRIVER ELIGIBILITY'}
             </button>
           </form>
-          <button type="button" onClick={() => router.push('/feed')} style={{ width: '100%', marginTop: '4px', border: '0.5px solid #555', borderRadius: '10px', padding: '13px', background: 'transparent', color: '#ddd', fontWeight: '700', cursor: 'pointer' }}>USE RIDER MODE WHILE WAITING</button>
+          <button type="button" onClick={() => router.push('/profile/settings')} style={{ width: '100%', marginTop: '4px', border: '0.5px solid #555', borderRadius: '10px', padding: '13px', background: 'transparent', color: '#ddd', fontWeight: '700', cursor: 'pointer' }}>CHOOSE RIDER MODE WHILE WAITING</button>
         </section>
-      </div>
-    </main>
+      </ResourceState>
+    </AccountPage>
   )
 }
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServiceRoleClient, getAuthenticatedUser } from '@/lib/supabaseServer'
+import { driverRequirements } from '@/lib/driverAccess'
 import {ensureAccount} from '@/lib/platformServer'
 import { getVerifiedDriverLicenseExpiry, identityResultsConfigured } from '@/lib/stripeIdentity'
 
@@ -147,7 +148,7 @@ export async function POST(request: NextRequest) {
     if (body.action === 'activate_driver_mode') {
       const {data:details,error:detailsError}=await serviceClient.from('account_details').select('legal_name,address_line1,city,postal_code,date_of_birth').eq('user_id',user.id).single()
       if(detailsError) throw detailsError
-      if(!details.legal_name||!details.address_line1||!details.city||!details.postal_code||!details.date_of_birth) return NextResponse.json({error:'Complete your private Account details before choosing Driver mode.'},{status:409})
+      const detailsComplete = Boolean(details.legal_name && details.address_line1 && details.city && details.postal_code && details.date_of_birth)
       const [{ data: identity, error: identityError }, { data: license, error: licenseError }, { data: eligibility, error: eligibilityError }] = await Promise.all([
         serviceClient.from('identity_verifications').select('status').eq('user_id', user.id).maybeSingle(),
         serviceClient.from('driver_license_verifications').select('status,stripe_verification_session_id,license_expires_on').eq('user_id', user.id).maybeSingle(),
@@ -165,11 +166,14 @@ export async function POST(request: NextRequest) {
         } catch { /* Missing restricted results access keeps Driver mode unavailable. */ }
       }
 
-      const today=new Date().toISOString().slice(0,10)
-      const activated = identity?.status === 'verified' && license?.status === 'verified' && Boolean(licenseExpiresOn && licenseExpiresOn >= today) && eligibility?.overall_status === 'approved'
-        && eligibility.registration_status==='approved' && eligibility.insurance_status==='approved'
-        && Boolean(eligibility.registration_expires_on&&eligibility.registration_expires_on>=today)
-        && Boolean(eligibility.insurance_expires_on&&eligibility.insurance_expires_on>=today)
+      const requirements = driverRequirements({
+        detailsComplete, identityStatus: identity?.status || 'not_started',
+        license: { status: license?.status || 'not_started', expiresOn: licenseExpiresOn },
+        registration: { status: eligibility?.registration_status || 'not_submitted', expiresOn: eligibility?.registration_expires_on || null },
+        insurance: { status: eligibility?.insurance_status || 'not_submitted', expiresOn: eligibility?.insurance_expires_on || null },
+        overallStatus: eligibility?.overall_status || 'incomplete',
+      })
+      const activated = requirements.length === 0
       const { error: profileError } = await serviceClient
         .from('profiles')
         .update({ last_session_mode: activated ? 'driver' : 'rider', session_mode_reassignment_seen: true })
@@ -178,6 +182,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         activated,
+        requirements,
         identityStatus: identity?.status || 'not_started',
         driverLicenseStatus: license?.status || 'not_started',
         driverLicenseExpiresOn: licenseExpiresOn,

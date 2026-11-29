@@ -37,7 +37,7 @@ export default function ProfileSettingsPage() {
     try {
       if (chosenMode === 'driver') {
         const result = await apiRequest<{ activated?: boolean; identityStatus?: string; driverLicenseStatus?: string; driverLicenseExpiresOn?: string | null }>('/api/driver-eligibility', { method: 'POST', body: JSON.stringify({ action: 'activate_driver_mode' }) })
-        router.push(result.activated ? '/feed' : result.identityStatus !== 'verified' ? '/verify-identity' : result.driverLicenseStatus !== 'verified' || !result.driverLicenseExpiresOn ? '/verify-identity?purpose=driver_license' : '/driver-eligibility')
+        router.push(result.activated ? '/feed' : '/driver-eligibility')
       } else {
         const { data: { user }, error: authError } = await supabase.auth.getUser()
         if (authError || !user || user.id !== profile.id) throw new Error('Sign in again to change session mode.')
