@@ -498,6 +498,17 @@ Status: Website footer approved for the design mockup / native app placement def
 - A page that is not built yet keeps its own page and name and shows a large, centered Under construction notice with the Seatbelt logo. Careers, Partners and Affiliates use this until their content exists.
 - Deferred app decision: the future iOS and Android apps show no website header or footer. Place their header and footer links (legal, guides, resources, contact, careers, partners) inside Settings. Decide the exact Settings layout during the app build.
 
+## Driver Hands-Free Communication During Rides
+
+Status: Approved requirement 2026-12-04 / Attorney and privacy review required / implementation pending
+
+- Requirement (approved): While `ride_completion` = `in-progress`, Drivers may communicate only through Seatbelt voice-to-text, audio messages, and voice commands. Texting of any kind is against Seatbelt policy during a ride. A Driver who moves to another app to text, or otherwise tries to bypass the voice-only features, violates the Terms of Service.
+- Proposed clarifications (confirm): the prohibition includes reading text messages; contacting emergency services is always permitted, stopping safely first when possible; violations follow the existing Section 17 enforcement range (warn, limit, suspend, terminate).
+- Affected files: [Terms of Service](Terms-of-Service.md) Section 8 and Section 17, [Privacy Policy](Privacy-Policy.md) Sections 2, 3, and 5, the [Hands-free driving guide](guidance/Hands-free-driving.md), and the design mockup's hands-free guide.
+- Attorney/privacy review: Required for the enforcement wording, the new app-session (foreground/background) records, voice audio and transcript processing by device or browser speech services, retention, and consistency with New York mobile-device and driving laws.
+- Implementation note: Disable manual typing for Drivers while a ride is in progress. Record Seatbelt app background/return events, message timestamps, and input method only during in-progress rides. Never read other apps. The published copies in `public/legal/` are not updated until the documents' publishing relationship is established.
+- Open questions: Should the rule also cover Driver travel to pickup and pickup waiting, which are also driving? What counts as a violation threshold (for example, background time during motion versus while stopped)? How should a background event caused by navigation or a phone call be treated? What first-violation outcome applies?
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.

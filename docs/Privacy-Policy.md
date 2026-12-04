@@ -26,6 +26,8 @@ Depending on how you use the Platform, we may collect:
 - GPS and location information;
 - messages, notifications, support requests, reports, and account activity;
 - camera and audio indicators, recordings, and related metadata where applicable;
+- voice commands, spoken and audio messages, and their transcripts when you use Seatbelt voice features;
+- Driver app-session events during an in-progress ride, such as when the Seatbelt app moves to the background or returns, and whether a message was spoken or typed;
 - device, browser, IP address, security, diagnostic, and usage information;
 - information provided by verification, payment, hosting, mapping, communication, analytics, or other service providers.
 
@@ -44,6 +46,7 @@ Seatbelt may use information to:
 - detect fraud, abuse, security incidents, policy violations, and unauthorized access;
 - investigate safety reports, property claims, payment disputes, and other incidents;
 - operate camera, audio, and evidence-review processes where applicable;
+- provide voice-to-text, audio-message, and voice-command features and enforce the Driver hands-free safety rule during in-progress rides;
 - enforce the Terms of Service and feature-specific policies;
 - comply with legal obligations and valid legal process;
 - protect the rights, safety, property, and security of users, Seatbelt, and others;
@@ -81,6 +84,14 @@ A Driver may use additional side-cameras or other non-authenticated cameras as s
 During a ride, a Driver must not rely on supplemental or non-authenticated footage to claim that the authenticated camera was unnecessary, unavailable, dismissed, or properly replaced. Disabling or avoiding the authenticated camera while using a vehicle displaying a camera indicator may violate Platform rules and may result in review, suspension, termination, or other lawful remedies.
 
 Seatbelt may use authenticated-camera connection records, camera indicators, upload records, and related technical data to review compliance and ride-related disputes.
+
+### Voice Features and Hands-Free Driving
+
+When you use voice-to-text, audio messages, or voice commands, Seatbelt processes the spoken audio and the resulting transcript to deliver the message or carry out the command. Your device or browser speech service may also process that audio under its own terms.
+
+The Terms of Service limit Drivers to Seatbelt voice features while a ride is in progress and prohibit texting of any kind during a ride. To support that safety rule, Seatbelt may record, during an in-progress ride, when the Driver's Seatbelt app moves to the background or returns, along with message timestamps and whether a message was spoken or typed. Seatbelt does not read or collect the contents of other apps.
+
+Seatbelt may use these records for safety reviews, investigations, disputes, and enforcement of the Terms of Service. They are retained with related ride, safety, and support records under Section 10.
 
 ## 6. Identity and Eligibility Verification
 

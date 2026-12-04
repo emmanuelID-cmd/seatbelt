@@ -82,6 +82,17 @@ Drivers must:
 
 Seatbelt may require periodic re-verification or updated documents. Failure to complete required verification may limit or suspend Driver features until review is complete.
 
+### Hands-Free Communication During Rides
+
+While a ride is in progress, Drivers must keep their attention on driving:
+
+- Drivers may communicate only through Seatbelt's voice-to-text, audio-message, and voice-command features. Manual typing in Seatbelt is disabled while a ride is in progress.
+- Texting of any kind is prohibited during a ride. Drivers must not type, send, or read text messages in Seatbelt or any other app.
+- Drivers must not switch to another app to text, or otherwise attempt to bypass or obscure Seatbelt's voice-only communication features, while a ride is in progress.
+- Nothing in this section prevents a Driver from contacting emergency services. Stop safely first when possible.
+
+A violation of this section breaches these Terms and is a safety violation. Seatbelt may investigate and may warn, limit, suspend, or terminate Driver features or accounts as described in Section 17. Drivers must also follow all applicable laws on mobile-device use while driving, which may be stricter than this section.
+
 ## 9. Rider Responsibilities
 
 Riders must:
@@ -201,6 +212,7 @@ You must not use the Platform to:
 - provide false, misleading, or fraudulent information;
 - threaten, harass, abuse, exploit, or discriminate against another user;
 - misuse payment, refund, reporting, verification, GPS, camera, or communication features;
+- as a Driver, text in any app, or switch to another app to text, while a ride is in progress (see Section 8, Hands-Free Communication During Rides);
 - interfere with Platform security or availability;
 - access another user’s account or data without authorization;
 - retain, damage, steal, or misuse another user’s property;
