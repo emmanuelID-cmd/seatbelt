@@ -53,3 +53,5 @@ If tracking was interrupted, include any details that help confirm where the rid
 If your ride qualifies for a partial fare and Seatbelt verifies that it started but cannot establish any chargeable distance by the 72-hour decision deadline, Seatbelt approves a refund of the unresolved prepaid fare. The deadline is for the decision. The payment provider processes the refund separately.
 
 If Seatbelt separately pays the Driver for verified service, your approved refund stays the same. Seatbelt covers that payment without an additional charge to you.
+
+For charges accrued during an agreed intermediate stop, see [Stops and Waiting Time](Stops-and-Waiting-Time.md).
