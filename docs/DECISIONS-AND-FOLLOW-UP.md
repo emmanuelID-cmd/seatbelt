@@ -489,6 +489,15 @@ Status: Owner-approved 2026-12-04 / implementation and Terms reconciliation pend
 - If belongings remain in the vehicle, the Driver makes reasonable efforts to return or secure them and promptly tells the Rider where they are or who has them.
 - User guidance: [Stops and Waiting Time](guidance/Stops-and-Waiting-Time.md). The [Terms](Terms-of-Service.md) describe intermittent stops without this numeric schedule; reconcile them during the v2 policy review.
 
+## Website Footer and App Header/Footer Placement
+
+Status: Website footer approved for the design mockup / native app placement deferred
+
+- Website: every page shows one shared footer, in this order: Seatbelt (About, How it works, Mission and vision, Careers, Contact), Guides, Official resources, Partners and affiliates, and Legal. Terms of Service, Privacy Policy and Contact stay visible in the footer's bottom bar on every page. On phone-width browsers the groups collapse into tap-to-open sections; the bottom bar never collapses.
+- Official resources link to verified third-party pages (Stripe verification and payouts, New York DMV IDs, registration and insurance, traffic safety, NYC TLC, and rights resources). They open in a new tab, and the footer states that Seatbelt is not affiliated with those organizations.
+- A page that is not built yet keeps its own page and name and shows a large, centered Under construction notice with the Seatbelt logo. Careers, Partners and Affiliates use this until their content exists.
+- Deferred app decision: the future iOS and Android apps show no website header or footer. Place their header and footer links (legal, guides, resources, contact, careers, partners) inside Settings. Decide the exact Settings layout during the app build.
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.
