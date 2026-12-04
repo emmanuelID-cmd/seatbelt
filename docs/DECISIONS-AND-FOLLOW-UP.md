@@ -279,6 +279,7 @@ Status: Approved — In Progress
 - Implementation note: If Stripe reports that a stored Verification Session no longer exists, Seatbelt clears the stale reference and starts a fresh session; raw provider errors are not shown to the user.
 - Requirement: Drivers receive only safe signed-in status guidance; document details are not sent through ordinary email.
 - Staff accounts, automated DMV verification, external document providers, analytics, and notification delivery remain deferred.
+- Sequencing decision: Phase 2 connects the private Driver Eligibility upload workflow to the approved founding-administrator review workflow. Staff review, role expansion, and clearance delegation remain deferred.
 - Attorney/privacy review: Required before public release because this workflow processes registration, insurance, identity, access-control, and retention data.
 
 ## Phase 3 — Retention and Generic Notifications
@@ -436,7 +437,7 @@ Status: Approved for refund planning / release verification pending
 
 - The pickup cutoff is 580 feet (176.784 meters), inclusive. Compare measured distance in feet or meters. Truncate miles or kilometers downward for display.
 - During a tracking outage, use the last reliable reading and estimated walking time as evidence alongside other available records. If Driver arrival is verified and the Rider's position remains uncertain, apply the lower fee for the actual cancellation initiator. See the [Refund Auditor guide](roles/REFUND-AUDITOR.md#pickup-boundary-and-uncertain-location).
-- Reconcile the earlier 0.1-mile cutoff in PRD-alt-v1 and affected cancellation documents during the v2 policy review.
+- Reconciled in [PRD Alternative Baseline v2](PRD-alt-v2.md), which uses the 580-foot cutoff. The earlier 0.1-mile cutoff remains only in the historical PRD-alt-v1; no current cancellation document uses it.
 
 ## Drop-Off Confirmation and Completion Review
 
@@ -466,6 +467,28 @@ Status: Approved refund rule
 - Deferred Agent task: After separate activation, check the Ride Order number and transaction history. Verify that two settled charges cover the same obligation. Rule out pending authorizations, valid separate charges, and refunds or payment disputes that already cover the excess. Send the verified amount and supporting records for human review.
 - Original-payment refunds always require human review. An Agent may issue Ride Credit only after separate activation, when the Rider chooses it and the full eligible amount is $20.00 or less. Do not split a larger correction to fit the limit. Preserve the Driver's earned fare.
 
+## Branding — Deferred Build Decision
+
+- Mirror the existing Seatbelt logo horizontally. Use the mirrored logo both as the standalone symbol and in place of the initial “S” in the Seatbelt wordmark. The wordmark reads as the mirrored symbol followed by “eatbelt,” with the remaining letters in their normal orientation.
+- Apply the updated symbol during the actual application build.
+
+## Messaging Moderation — Approved Build Direction
+
+- Apply Seatbelt server-side protections to a temporary copy of message text. Normalize confusable characters, spacing and punctuation for detection. Preserve the original text for delivery or draft editing. Keep explicit blocked-word lists out of application source.
+- Use Google Cloud Natural Language moderateText within its free monthly allowance for launch profanity and toxicity checks. Use the free OpenAI Moderation endpoint for additional contextual checks such as harassment, threats, violence and graphic content. Meter Google usage against a launch ceiling to avoid paid overages and define draft-preserving behavior for quota exhaustion before launch. Defer Amazon Comprehend Toxicity Detection until post-launch for the web and apps. Treat provider scores as signals under Seatbelt policy.
+- Apply the checks before delivery to typed messages, dictated messages, and audio-message transcripts. Keep a blocked draft editable and explain what to revise. Keep safety reporting available when a user needs to describe or quote abusive conduct.
+- Verify masked and phonetic variations, legitimate names and addresses, unsupported languages, transcription failure, provider outages, and conflicting signals before launch. The current mockup uses sample local moderation rules. Live provider integration belongs in the actual build.
+
+## Intermittent Stops and Waiting Charges
+
+Status: Owner-approved 2026-12-04 / implementation and Terms reconciliation pending
+
+- An intermittent (intermediate) stop is an agreed stop between pickup and the final drop-off. Show the ordered stops before confirmation, with the agreed fare and the maximum total, which is the agreed fare plus 100% of it for each agreed stop.
+- Waiting at each stop is free through 5:00. Charges are a percentage of the agreed fare: 10% from 5:01, 15% from 6:01, 20% from 7:01, then 5 more percentage points per following minute, capped at 100% from 23:01. Each stop is timed and capped separately. Both parties see the same elapsed time and accrued charge.
+- If the Driver cancels under the extended-stop rule, the ride portion is the greater of 50% of the agreed fare or the completed route percentage. The 50% minimum applies once per ride. Waiting charges already earned are added separately.
+- If belongings remain in the vehicle, the Driver makes reasonable efforts to return or secure them and promptly tells the Rider where they are or who has them.
+- User guidance: [Stops and Waiting Time](guidance/Stops-and-Waiting-Time.md). The [Terms](Terms-of-Service.md) describe intermittent stops without this numeric schedule; reconcile them during the v2 policy review.
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.
@@ -473,4 +496,3 @@ This is **not** a Seatbelt decision or follow-up. It records a major update requ
 - Deferred external action: After Seatbelt is complete, create a dedicated private Codex Skills repository for stable cross-project skills and package them as a Codex plugin for remote/cloud distribution.
 - External AGENTS.md direction: Keep experimental or personal skills in the local Codex skills directory; store project-specific team skills in that project's `.agents/skills` directory; use the private Skills repository/plugin for reusable cross-project skills such as the permanent Planner, Builder, and Reviewer agents.
 - This notice must always remain the final section of this file.
-- Sequencing decision: Phase 2 connects the private Driver Eligibility upload workflow to the approved founding-administrator review workflow. Staff review, role expansion, and clearance delegation remain deferred.
