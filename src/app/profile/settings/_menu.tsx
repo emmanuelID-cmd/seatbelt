@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { Feedback, SettingsGroup, SettingsLink } from '@/components/AccountPage'
-import { useBackNavigation } from '@/components/AppChrome'
 import { supabase } from '@/lib/supabase'
 import { SignOutButton } from './_components'
 
@@ -28,11 +27,11 @@ const groups: { title: string; className?: string; links: { href: string; title:
   { title: 'Help', links: [
     { href: '/profile/settings/support', title: 'Support', description: 'Questions, payment issues and appeals' },
     { href: '/profile/settings/guidance', title: 'Guidance', description: 'FAQs, dos and don’ts, general information' },
+    { href: '/contact', title: 'Contact', description: 'support@useseatbelt.com · emergencies: call 911' },
   ] },
 ]
 
 export default function SettingsMenu() {
-  const goBack = useBackNavigation('/profile')
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminError, setAdminError] = useState('')
   useEffect(() => {
@@ -48,19 +47,20 @@ export default function SettingsMenu() {
     return () => controller.abort()
   }, [])
   return <nav className="settings-menu" aria-label="Settings">
-    <header className="account-heading"><button type="button" className="back-button" aria-label="Go back" onClick={goBack}>←</button><h1>Settings</h1></header>
     {groups.map(group => <SettingsGroup key={group.title} title={group.title}>{group.links.map(link => <SettingsLink key={link.href} {...link} />)}</SettingsGroup>)}
+    {/* App only: the website footer carries these links. Contact is under Help. */}
     <SettingsGroup title="Seatbelt" className="app-only">
+      <SettingsLink href="/help" title="Help and legal" description="Guides, official resources, Terms and Privacy" />
       <SettingsLink href="/about" title="About Seatbelt" />
-      <SettingsLink href="/terms-of-service" title="Terms of Service" />
-      <SettingsLink href="/privacy-policy" title="Privacy Policy" />
-      <a className="settings-link" href="mailto:support@useseatbelt.com"><span className="settings-row-text"><strong>Contact</strong><small>support@useseatbelt.com</small></span><span className="settings-row-end"><span className="settings-mark" aria-hidden="true">›</span></span></a>
+      <SettingsLink href="/careers" title="Careers" />
+      <SettingsLink href="/partners" title="Partners" />
+      <SettingsLink href="/affiliates" title="Affiliates" />
     </SettingsGroup>
     <Feedback error={adminError} />
     {isAdmin && <SettingsGroup title="Administrator">
       <SettingsLink href="/admin/security" title="Administrator security" />
       <SettingsLink href="/admin/driver-eligibility" title="Driver eligibility review" />
-      <SettingsLink href="/admin/analytics" title="Analytics" />
+      <SettingsLink href="/admin" title="Admin" description="Analytics and administrator tools" />
       <SettingsLink href="/admin/support" title="Support requests" />
     </SettingsGroup>}
     <SignOutButton />

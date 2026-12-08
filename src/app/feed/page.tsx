@@ -1,7 +1,6 @@
 'use client'
 import { useState } from 'react'
 import AccountPage, { Feedback, SegmentedControl, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
-import HeaderBell from '@/components/HeaderBell'
 import { ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
 import { apiRequest } from '@/lib/apiClient'
 import type { Trip } from '@/lib/supabase'
@@ -27,7 +26,7 @@ export default function FeedPage() {
     catch (cause) { setError(requestError(cause)) } finally { setBusy('') }
   }
   const driverMode = resource.data?.session.mode === 'driver'
-  return <AccountPage title="Feed" showBack={false} action={<HeaderBell />}>
+  return <AccountPage title="Feed" showBack={false}>
     <SegmentedControl label="Show" name="feed-view" value={view} onChange={next => { setView(next); setOpen(null); setConfirmClose(null) }} options={[{ value: 'browse', label: 'Browse' }, { value: 'mine', label: 'My posts' }]} />
     <Feedback error={error} />
     <ResourceState {...resource} retry={resource.refresh}>

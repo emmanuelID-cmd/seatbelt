@@ -2,7 +2,6 @@
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AccountPage, { Feedback, SegmentedControl } from '@/components/AccountPage'
-import HeaderBell from '@/components/HeaderBell'
 import { ErrorSummary, FieldError, invalidProps, ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
 import { apiRequest } from '@/lib/apiClient'
 import { postErrors, type PostInput, type RideSession } from '@/lib/rides'
@@ -12,7 +11,7 @@ export default function PostPage() { return <Suspense fallback={<p role="status"
 function PostLoader() {
   const edit = useSearchParams().get('edit')
   const resource = useResource<{ session?: RideSession; trip?: Trip; locked?: boolean }>(edit ? `/api/rides/posts/${encodeURIComponent(edit)}` : '/api/rides/posts?mine=true')
-  return <AccountPage title={edit ? 'Edit post' : 'Post a ride'} showBack={Boolean(edit)} back="/feed" action={edit ? undefined : <HeaderBell />}><ResourceState {...resource} retry={resource.refresh}>
+  return <AccountPage title={edit ? 'Edit post' : 'Post a ride'} showBack={Boolean(edit)} back="/feed"><ResourceState {...resource} retry={resource.refresh}>
     {resource.data?.locked ? <p className="panel">This post has an accepted ride. Its terms are locked.</p> : resource.data && <PostForm key={edit || 'new'} trip={resource.data.trip} mode={resource.data.trip?.post_type || resource.data.session?.mode || 'rider'} />}
   </ResourceState></AccountPage>
 }

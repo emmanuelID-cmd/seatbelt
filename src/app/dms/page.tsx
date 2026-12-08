@@ -2,7 +2,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import AccountPage, { SettingsInfo } from '@/components/AccountPage'
-import HeaderBell from '@/components/HeaderBell'
 import { ResourceState, useResource } from '@/app/profile/settings/_components'
 
 type Thread = { id: string; trip_id: string; other_id: string; other_name: string; content: string; created_at: string; trip: { origin: string | null; destination: string | null } | null }
@@ -20,7 +19,7 @@ export default function DMsPage() {
   const resource = useResource<{ conversations: Thread[]; hasMore: boolean }>(`/api/rides/conversations?page=${page}${filter ? `&trip=${encodeURIComponent(filter)}` : ''}`)
   const threads = (resource.data?.conversations || []).filter(thread => !filter || thread.trip_id === filter)
   const filteredRoute = filter && threads[0]?.trip ? `${threads[0].trip.origin || 'Your post'}${threads[0].trip.destination ? ` → ${threads[0].trip.destination}` : ''}` : 'Your post'
-  return <AccountPage title="Messages" showBack={false} action={<HeaderBell />}><ResourceState {...resource} retry={resource.refresh}>
+  return <AccountPage title="Messages" showBack={false}><ResourceState {...resource} retry={resource.refresh}>
     {filter && <div className="filter-chip"><span><strong>{filteredRoute}</strong><small>{threads.length} conversation{threads.length === 1 ? '' : 's'} about this post</small></span><button type="button" aria-label="Show all conversations" onClick={() => { setShowAll(true); window.history.replaceState(null, '', '/dms') }}>✕</button></div>}
     {threads.length === 0 ? <div className="settings-list"><SettingsInfo title={filter ? 'No conversations about this post yet' : 'No conversations yet'} description={filter ? 'Offers and messages appear here.' : 'Open a post in the Feed to send a message.'} /></div>
       : <div className="settings-list" style={{ marginBottom: 20 }}>{threads.map(thread => <Link className="settings-link thread-row" key={`${thread.trip_id}:${thread.other_id}`} href={`/messages/${thread.trip_id}?with=${thread.other_id}`}>

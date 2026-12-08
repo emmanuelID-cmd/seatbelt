@@ -1,11 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AccountPage, { Feedback, SegmentedControl, SettingsGroup, SettingsLink } from '@/components/AccountPage'
 import Icon from '@/components/Icons'
-import HeaderBell from '@/components/HeaderBell'
 import { MemberBadge, RoleStamp, type MemberTier } from '@/components/MemberBadge'
 import { supabase } from '@/lib/supabase'
 import { apiRequest } from '@/lib/apiClient'
@@ -152,5 +150,5 @@ function ProfileDetails({ data, update }: { data: AccountData; update: (data: Ac
 
 export default function ProfilePage() {
   const account = useAccount()
-  return <AccountPage title="Your profile" showBack={false} action={<><HeaderBell /><Link href="/profile/settings" className="settings-gear" aria-label="Settings" title="Settings"><Icon name="gear" /></Link></>}><ResourceState loading={account.loading} error={account.error} retry={account.refresh}>{account.data && <ProfileDetails key={account.data.profile.id} data={account.data} update={account.setData} />}</ResourceState></AccountPage>
+  return <AccountPage title="Your profile" showBack={false}><ResourceState loading={account.loading} error={account.error} retry={account.refresh}>{account.data && <ProfileDetails key={account.data.profile.id} data={account.data} update={account.setData} />}</ResourceState></AccountPage>
 }

@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { supabase } from '@/lib/supabase'
 import { apiRequest } from '@/lib/apiClient'
 import Icon, { type IconName } from '@/components/Icons'
+import BrandLogo from '@/components/BrandLogo'
 
 const links: {href:string;label:string;icon:IconName}[] = [
   {href:'/feed',label:'Feed',icon:'home'}, {href:'/nearby',label:'Nearby',icon:'pin'},
@@ -14,6 +15,10 @@ const links: {href:string;label:string;icon:IconName}[] = [
 ]
 const BackNavigation=createContext<(()=>void)|null>(null)
 const Unread=createContext(0)
+type PageHeader={title:string;showBack:boolean}|null
+const HeaderSetter=createContext<(header:PageHeader)=>void>(()=>undefined)
+/** Pages publish their title and back arrow; the banner shows them beside the brand on wide screens. */
+export function usePageHeader(){return useContext(HeaderSetter)}
 /** Unread notification count loaded by the app shell, for the header bell. */
 export function useUnreadCount(){return useContext(Unread)}
 export function useBackNavigation(fallback='/'){
@@ -27,10 +32,10 @@ export default function AppChrome({children,footer}:{children:ReactNode;footer:R
   const [authResolved,setAuthResolved]=useState(false)
   const [userId,setUserId]=useState<string|null>(null)
   const [unread,setUnread]=useState(0)
+  const [header,setHeader]=useState<PageHeader>(null)
   const previous=useRef<string|null>(null)
   const current=useRef(pathname)
   const standard=['/feed','/nearby','/post','/dms','/profile','/driver-eligibility','/verify-identity'].includes(pathname)||pathname.startsWith('/messages/')
-  const ownBack=standard||['/about','/notifications'].includes(pathname)||['/profile','/admin','/guidance','/data-usage'].some(prefix=>pathname.startsWith(prefix))
   const protectedPage=standard||pathname==='/notifications'||pathname.startsWith('/profile/')||pathname==='/admin'||pathname.startsWith('/admin/')
 
   useEffect(()=>{
@@ -60,13 +65,22 @@ export default function AppChrome({children,footer}:{children:ReactNode;footer:R
 
   function goBack(){
     const previousPath=previous.current?.split('?')[0]
-    if(signedIn&&(!previousPath||previousPath==='/login')){router.replace('/feed');return}
+    if(signedIn&&(!previousPath||(previousPath==='/login'||previousPath==='/landing'))){router.replace('/feed');return}
     if(previous.current)router.back();else router.push(signedIn?'/feed':'/')
   }
-  return <BackNavigation.Provider value={goBack}><Unread.Provider value={unread}><div className={`app-frame${signedIn&&standard?' with-bottom-nav':''}`}>
-    {!ownBack&&<div className="global-back"><button className="back-button" aria-label="Go back" onClick={goBack}>←</button>{signedIn&&<Link href="/notifications" aria-label={`Notifications, ${unread} unread`}>Notifications{unread>0?` (${unread})`:''}</Link>}</div>}
-    <div className="app-content" key={userId||'signed-out'}>{protectedPage&&!authResolved?<p className="status-note" role="status"><span className="loading-indicator"/>Checking your session…</p>:protectedPage&&!signedIn?<main className="account-page"><h1>Sign in to continue</h1><Link className="primary-button" href="/login">Sign in</Link></main>:children}</div>
+  // One pinned banner on every page: the brand, then (wide screens) back arrow and title, then bell and settings.
+  const banner=<header className="app-banner">
+    <Link href={signedIn?'/feed':'/landing'} className="banner-brand" aria-label="Seatbelt home"><BrandLogo size={32}/><span>SEATBELT</span></Link>
+    {header&&<div className="banner-nav">{header.showBack&&<button type="button" className="back-button" aria-label="Go back" onClick={goBack}>←</button>}<span className="banner-title" aria-hidden="true">{header.title}</span></div>}
+    <div className="banner-actions">{signedIn?<>
+      <Link href="/notifications" className="header-bell" aria-label={`Notifications${unread?`, ${unread} unread`:''}`}><Icon name="bell"/>{unread>0&&<span className="header-bell-dot" aria-hidden="true"/>}</Link>
+      <Link href="/profile/settings" className="settings-gear" aria-label="Settings" title="Settings"><Icon name="gear"/></Link>
+    </>:pathname==='/landing'?<Link href="/about" className="banner-link">About</Link>:null}</div>
+  </header>
+  return <BackNavigation.Provider value={goBack}><Unread.Provider value={unread}><HeaderSetter.Provider value={setHeader}><div className={`app-frame${signedIn&&standard?' with-bottom-nav':''}`}>
+    {banner}
+    <div className="app-content" key={userId||'signed-out'}>{protectedPage&&!authResolved?<p className="status-note" role="status"><span className="loading-indicator"/>Checking your session…</p>:protectedPage&&!signedIn?<main className="account-page"><h1>Sign in to continue</h1><Link className="primary-button" href="/landing">Sign in</Link></main>:children}</div>
     {footer}
     {signedIn&&standard&&<nav className="bottom-navigation" aria-label="Main navigation">{links.map(link=><Link key={link.href} href={link.href} aria-current={pathname===link.href?'page':undefined}><Icon name={link.icon} />{link.label}</Link>)}</nav>}
-  </div></Unread.Provider></BackNavigation.Provider>
+  </div></HeaderSetter.Provider></Unread.Provider></BackNavigation.Provider>
 }

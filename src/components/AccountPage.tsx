@@ -1,11 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import {useBackNavigation} from '@/components/AppChrome'
+import { useEffect, type ReactNode } from 'react'
+import {useBackNavigation, usePageHeader} from '@/components/AppChrome'
 
+/** The page shell: on phones the back arrow and title sit under the banner; on wide screens the banner shows them. */
 export default function AccountPage({ title, children, back = '/profile/settings', showBack = true, action, wide = false }: { title: string; children: ReactNode; back?: string; showBack?: boolean; action?: ReactNode; wide?: boolean }) {
   const goBack=useBackNavigation(back)
+  const setHeader=usePageHeader()
+  useEffect(()=>{setHeader({title,showBack});return()=>setHeader(null)},[setHeader,title,showBack])
   return <main className={`account-page${wide ? ' wide' : ''}`}><header className="account-heading">{showBack && <button type="button" className="back-button" aria-label="Go back" onClick={goBack}>←</button>}<h1>{title}</h1>{action && <div className="account-heading-action">{action}</div>}</header>{children}</main>
 }
 
