@@ -1,7 +1,8 @@
 'use client'
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import AccountPage, { Feedback } from '@/components/AccountPage'
+import AccountPage, { Feedback, SegmentedControl } from '@/components/AccountPage'
+import HeaderBell from '@/components/HeaderBell'
 import { ErrorSummary, FieldError, invalidProps, ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
 import { apiRequest } from '@/lib/apiClient'
 import { postErrors, type PostInput, type RideSession } from '@/lib/rides'
@@ -11,7 +12,7 @@ export default function PostPage() { return <Suspense fallback={<p role="status"
 function PostLoader() {
   const edit = useSearchParams().get('edit')
   const resource = useResource<{ session?: RideSession; trip?: Trip; locked?: boolean }>(edit ? `/api/rides/posts/${encodeURIComponent(edit)}` : '/api/rides/posts?mine=true')
-  return <AccountPage title={edit ? 'Edit post' : 'Create post'} showBack={false}><ResourceState {...resource} retry={resource.refresh}>
+  return <AccountPage title={edit ? 'Edit post' : 'Post a ride'} showBack={Boolean(edit)} back="/feed" action={edit ? undefined : <HeaderBell />}><ResourceState {...resource} retry={resource.refresh}>
     {resource.data?.locked ? <p className="panel">This post has an accepted ride. Its terms are locked.</p> : resource.data && <PostForm key={edit || 'new'} trip={resource.data.trip} mode={resource.data.trip?.post_type || resource.data.session?.mode || 'rider'} />}
   </ResourceState></AccountPage>
 }
@@ -43,16 +44,25 @@ function PostForm({ trip, mode }: { trip?: Trip; mode: 'driver' | 'rider' }) {
     try { await apiRequest(trip ? `/api/rides/posts/${trip.id}` : '/api/rides/posts', { method: trip ? 'PATCH' : 'POST', body: JSON.stringify(input) }); router.push('/feed') }
     catch (cause) { setError(requestError(cause)) } finally { setBusy(false) }
   }
+  const seatStepper = <div className="seat-stepper" role="group" aria-labelledby="seats-label">
+    <button type="button" aria-label="Fewer seats" disabled={Number(seats) <= 1} onClick={() => setSeats(String(Math.max(1, Number(seats) - 1)))}>−</button>
+    <output id="seats_available" aria-live="polite" {...invalidProps('seats_available', errors)}>{seats}</output>
+    <button type="button" aria-label="More seats" disabled={Number(seats) >= 4} onClick={() => setSeats(String(Math.min(4, Number(seats) + 1)))}>+</button>
+  </div>
   return <form className="panel" onSubmit={submit} noValidate><h2>{mode === 'driver' ? 'Driver availability' : 'Rider request'}</h2><ErrorSummary errors={errors} /><Feedback error={error} />
     {mode === 'rider' && <>
       <div className="form-field"><label htmlFor="origin">Departure</label><input id="origin" value={origin} maxLength={200} onChange={e => setOrigin(e.target.value)} {...invalidProps('origin', errors)} /><FieldError id="origin" errors={errors} /></div>
       <div className="form-field"><label htmlFor="destination">Arrival</label><input id="destination" value={destination} maxLength={200} onChange={e => setDestination(e.target.value)} {...invalidProps('destination', errors)} /><FieldError id="destination" errors={errors} /></div>
-      <label><input type="checkbox" checked={asap} onChange={e => setAsap(e.target.checked)} /> Present / ASAP</label>
+      <SegmentedControl label="When" name="when" value={asap ? 'now' : 'schedule'} onChange={value => setAsap(value === 'now')} options={[{ value: 'now', label: 'Now' }, { value: 'schedule', label: 'Schedule' }]} />
       {!asap && <fieldset id="departure_time"><legend>Scheduled departure (your local time)</legend><div className="two-column"><div className="form-field"><label htmlFor="departure-date">Date</label><input id="departure-date" type="date" value={date} onChange={e => setDate(e.target.value)} {...invalidProps('departure_time', errors)} /></div><div className="form-field"><label htmlFor="departure-time">Time</label><input id="departure-time" type="time" value={time} onChange={e => setTime(e.target.value)} {...invalidProps('departure_time', errors)} /></div></div><FieldError id="departure_time" errors={errors} /></fieldset>}
-      <p className="status-note">Estimated Wager Price: $1.00–$999.00. A Driver can offer above or below your estimate within these limits. You choose whether to accept.</p>
-      <div className="two-column">{[{ id: 'price_min', label: 'Minimum Wager Price (USD)', value: minimum, set: setMinimum }, { id: 'price_max', label: 'Maximum Wager Price (USD)', value: maximum, set: setMaximum }].map(field => <div className="form-field" key={field.id}><label htmlFor={field.id}>{field.label}</label><input id={field.id} type="number" min="1" max="999" step="1" value={field.value} onChange={e => field.set(e.target.value)} {...invalidProps(field.id, errors)} /><FieldError id={field.id} errors={errors} /></div>)}</div>
+      <fieldset className="price-seats"><legend>Estimated price (USD) and seats</legend>
+        {[{ id: 'price_min', label: 'Min', value: minimum, set: setMinimum }, { id: 'price_max', label: 'Max', value: maximum, set: setMaximum }].map(field => <div className="form-field" key={field.id}><label htmlFor={field.id}>{field.label}</label><input id={field.id} type="number" inputMode="decimal" min="1" max="999" step="1" value={field.value} onChange={e => field.set(e.target.value)} {...invalidProps(field.id, errors)} /></div>)}
+        <div className="form-field"><span id="seats-label" className="seat-label">Seats</span>{seatStepper}</div>
+      </fieldset>
+      <FieldError id="price_min" errors={errors} /><FieldError id="price_max" errors={errors} /><FieldError id="seats_available" errors={errors} />
+      <p className="muted">Drivers can offer within $1–$999, above or below your estimate. You choose whether to accept.</p>
     </>}
-    <div className="form-field"><label htmlFor="seats_available">{mode === 'driver' ? 'Available seats' : 'Seats needed'}</label><input id="seats_available" type="number" min="1" max="4" step="1" value={seats} onChange={e => setSeats(e.target.value)} {...invalidProps('seats_available', errors)} /><FieldError id="seats_available" errors={errors} /></div>
+    {mode === 'driver' && <div className="form-field"><span id="seats-label" className="seat-label">Available seats</span>{seatStepper}<FieldError id="seats_available" errors={errors} /></div>}
     <div className="form-field"><label htmlFor="notes">Notes (optional, up to 280 characters)</label><textarea id="notes" value={notes} onChange={e => setNotes(e.target.value)} {...invalidProps('notes', errors)} /><FieldError id="notes" errors={errors} /></div>
     <button className="primary-button" disabled={busy}>{busy ? 'Saving…' : trip ? 'Save changes' : 'Post'}</button>
   </form>

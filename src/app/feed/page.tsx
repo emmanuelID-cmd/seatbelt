@@ -1,32 +1,55 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
-import AccountPage, { Feedback } from '@/components/AccountPage'
-import { ResourceState, requestError, useResource, SignOutButton } from '@/app/profile/settings/_components'
+import AccountPage, { Feedback, SegmentedControl, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
+import HeaderBell from '@/components/HeaderBell'
+import { ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
 import { apiRequest } from '@/lib/apiClient'
 import type { Trip } from '@/lib/supabase'
 import { money, type RideSession } from '@/lib/rides'
 
+const route = (trip: Trip) => trip.origin ? `${trip.origin}${trip.destination ? ` → ${trip.destination}` : ''}` : 'Available now'
+const when = (trip: Trip) => trip.departure_time ? new Date(trip.departure_time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Now'
+const seats = (trip: Trip) => `${trip.seats_available} seat${trip.seats_available === 1 ? '' : 's'}`
+const estimate = (trip: Trip) => trip.price_min != null && trip.price_max != null ? `Estimated ${money(Number(trip.price_min) * 100, 'USD')}–${money(Number(trip.price_max) * 100, 'USD')}` : ''
+
+// The page stays "Feed"; Browse | My posts switches only the list underneath.
 export default function FeedPage() {
-  const [mine, setMine] = useState(false)
+  const [view, setView] = useState<'browse' | 'mine'>('browse')
+  const [open, setOpen] = useState<string | null>(null)
+  const [confirmClose, setConfirmClose] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const mine = view === 'mine'
   const resource = useResource<{ trips: Trip[]; session: RideSession }>(`/api/rides/posts?mine=${mine}`)
-  async function remove(id: string) {
-    if (!window.confirm('Close this post? Pending offers will no longer be available.')) return
+  async function close(id: string) {
     setBusy(id); setError('')
-    try { await apiRequest(`/api/rides/posts/${id}`, { method: 'DELETE' }); await resource.refresh() }
+    try { await apiRequest(`/api/rides/posts/${id}`, { method: 'DELETE' }); setConfirmClose(null); setOpen(null); await resource.refresh() }
     catch (cause) { setError(requestError(cause)) } finally { setBusy('') }
   }
-  return <AccountPage title="Feed" showBack={false}><div className="button-row"><Link className="primary-button" href="/post">Create post</Link><button className="secondary-button" aria-pressed={mine} onClick={() => setMine(!mine)}>{mine ? 'Browse posts' : 'My open posts'}</button><Link className="secondary-button" href="/profile/settings/ride-history">My rides</Link></div>
-    <Feedback error={error} /><ResourceState {...resource} retry={resource.refresh}>
-      <p className="status-note">{mine ? 'Your open posts' : resource.data?.session.mode === 'driver' ? 'Rider requests' : 'Available Driver posts'}</p>
-      {resource.data?.trips.length === 0 && <section className="panel">No open posts found.</section>}
-      {resource.data?.trips.map(trip => <article className="panel" key={trip.id}><h2>{trip.post_type === 'driver' ? 'Driver available' : `${trip.origin} → ${trip.destination}`}</h2>
-        <p>{trip.seats_available} seat{trip.seats_available === 1 ? '' : 's'} · {trip.departure_time ? new Date(trip.departure_time).toLocaleString() : 'Available now'}</p>
-        {trip.price_min != null && trip.price_max != null && <p>Estimated Wager Price: {money(Number(trip.price_min) * 100, 'USD')}–{money(Number(trip.price_max) * 100, 'USD')}</p>}
-        {trip.notes && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{trip.notes}</p>}
-        {mine ? <div className="button-row"><Link className="secondary-button" href={`/post?edit=${trip.id}`}>Edit post</Link><button className="secondary-button" disabled={busy === trip.id} onClick={() => void remove(trip.id)}>Close post</button><Link href="/dms">View conversations</Link></div> : <Link className="primary-button" href={`/messages/${trip.id}`}>{trip.post_type === 'driver' ? 'Message Driver' : 'Message Rider'}</Link>}
-      </article>)}
-    </ResourceState><SignOutButton /></AccountPage>
+  const driverMode = resource.data?.session.mode === 'driver'
+  return <AccountPage title="Feed" showBack={false} action={<HeaderBell />}>
+    <SegmentedControl label="Show" name="feed-view" value={view} onChange={next => { setView(next); setOpen(null); setConfirmClose(null) }} options={[{ value: 'browse', label: 'Browse' }, { value: 'mine', label: 'My posts' }]} />
+    <Feedback error={error} />
+    <ResourceState {...resource} retry={resource.refresh}>
+      {resource.data?.trips.length === 0 && <SettingsGroup>
+        <SettingsInfo title={mine ? 'You have no open posts' : driverMode ? 'No Rider requests right now' : 'No Driver posts right now'} />
+        <SettingsLink href="/post" title={mine ? 'Post a ride' : 'Post your own'} />
+      </SettingsGroup>}
+      {!mine && !!resource.data?.trips.length && <SettingsGroup title={driverMode ? 'Rider requests' : 'Drivers posting'}>
+        {resource.data.trips.map(trip => <SettingsLink key={trip.id} href={`/messages/${trip.id}`} title={trip.poster_name || (trip.post_type === 'driver' ? 'Driver' : 'Rider')} description={[route(trip), when(trip), seats(trip), estimate(trip)].filter(Boolean).join(' · ')} />)}
+      </SettingsGroup>}
+      {mine && !!resource.data?.trips.length && <div className="settings-list" style={{ marginBottom: 20 }}>{resource.data.trips.map(trip => <details key={trip.id} className="settings-disclosure" open={open === trip.id} onToggle={event => { if ((event.target as HTMLDetailsElement).open) setOpen(trip.id); else if (open === trip.id) setOpen(null) }}>
+        <summary className="settings-link"><span className="settings-row-text"><strong>{route(trip)}</strong><small>{[when(trip), seats(trip), estimate(trip)].filter(Boolean).join(' · ')}</small></span><span className="settings-row-end"><span className="settings-value">{trip.offer_count ? `${trip.offer_count} offer${trip.offer_count === 1 ? '' : 's'}` : 'Open'}</span><span className="settings-mark" aria-hidden="true">▾</span></span></summary>
+        <div className="settings-disclosure-body"><SettingsGroup>
+          <SettingsLink href={`/post?edit=${trip.id}`} title="Edit post" />
+          <SettingsLink href={`/dms?post=${trip.id}`} title="View conversations" description={trip.offer_count ? `${trip.offer_count} offer${trip.offer_count === 1 ? '' : 's'} waiting` : 'Messages about this post'} />
+          {confirmClose === trip.id ? <>
+            <SettingsInfo title="Close this post?" description="Pending offers will no longer be available." />
+            <SettingsAction title={busy === trip.id ? 'Closing…' : 'Close post'} danger disabled={busy === trip.id} onClick={() => void close(trip.id)} />
+            <SettingsAction title="Keep post" disabled={busy === trip.id} onClick={() => setConfirmClose(null)} />
+          </> : <SettingsAction title="Close post" danger onClick={() => setConfirmClose(trip.id)} />}
+        </SettingsGroup></div>
+      </details>)}</div>}
+    </ResourceState>
+  </AccountPage>
 }
