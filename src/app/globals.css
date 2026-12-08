@@ -281,6 +281,22 @@ input.settings-switch[type=checkbox]:disabled { cursor:default; }
 .landing-cta p { color:#ccc; margin-bottom:12px; }
 .landing-cta .primary-button { width:100%; margin:0; }
 .forgot-email { margin-top:18px; }
+/* Support tickets: shared filter bar (at most 1.5rem above the list) and whole-row reasons */
+.ticket-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; margin:0 0 1.25rem; }
+.ticket-filters .ticket-search { grid-column:1/-1; }
+.ticket-filters .form-field { margin:0; }
+@media(max-width:520px) { .ticket-filters { grid-template-columns:minmax(0,1fr); } }
+.reason-picker { border:0; padding:0; margin:0 0 16px; min-width:0; }
+.reason-option { gap:12px; justify-content:flex-start; }
+.reason-option input[type=radio] { flex:0 0 20px; }
+.reason-option.selected { background:#252318; box-shadow:inset 3px 0 0 #c8b86a; }
+.settings-list.invalid { border-color:#f87171; box-shadow:0 0 0 1px #f87171; }
+/* Character counts at the bottom right of text fields */
+.form-field.counted { position:relative; }
+.char-count { display:block; text-align:right; color:#888; font-size:12px; margin-top:4px; font-variant-numeric:tabular-nums; }
+.char-count.over { color:#f87171; font-weight:700; }
+.support-form select { min-height:46px; }
+.settings-list.invalid .reason-option input[type=radio] { outline:1px solid #f87171; outline-offset:1px; border-radius:50%; }
 .landing-more { margin-top:16px; }
 .about-cta { text-align:center; }
 .about-cta .primary-button { width:100%; margin:6px 0 0; }

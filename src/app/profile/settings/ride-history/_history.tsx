@@ -72,8 +72,8 @@ function RideDetail({ ride, role, refresh }: { ride: Ride; role: 'rider' | 'driv
         <SettingsAction title={busy ? 'Canceling…' : 'Confirm cancellation'} danger disabled={busy} onClick={() => void cancel()} />
         <SettingsAction title="Keep ride" disabled={busy} onClick={() => setConfirmCancel(false)} />
       </> : <SettingsAction title="Cancel ride" danger onClick={() => setConfirmCancel(true)} />)}
-      <SettingsLink href={`/profile/settings/support/new/general?ride=${ride.id}`} title="File a complaint" description="Report a problem with this ride" />
-      <SettingsLink href={`/profile/settings/support/new/payment?ride=${ride.id}`} title="Request a refund" description="Dispute the charge for this ride" />
+      <SettingsLink href={`/profile/settings/support/new?type=order&issue=complaint&ride=${ride.id}&role=${role}`} title="File a complaint" description="Report a problem with this ride" />
+      <SettingsLink href={`/profile/settings/support/new?type=order&issue=refund&ride=${ride.id}&role=${role}`} title="Request a refund" description="Dispute the charge for this ride" />
     </SettingsGroup>
     {ride.status === 'completed' && (ride.reviewed ? <p className="status-note">Your review was saved.</p> : <ReviewForm ride={ride} refresh={refresh} />)}
   </div>

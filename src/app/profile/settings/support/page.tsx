@@ -1,27 +1,23 @@
 'use client'
 
-import AccountPage, { SettingsAction, SettingsDisclosure, SettingsGroup, SettingsLink } from '@/components/AccountPage'
+import AccountPage, { SettingsGroup, SettingsLink } from '@/components/AccountPage'
 import { ResourceState, useResource } from '../_components'
-import { supportCategories } from './_categories'
+import type { Ticket } from './_tickets'
 
-export type Ticket = { id: string; category: string; subject: string; message: string; status: string; response: string | null; created_at: string; updated_at: string }
-
+// Support home ("How can we help?"): Tickets, New request and resources. Each request type
+// has its own form; tickets live in one inbox instead of being repeated on this page.
 export default function SupportPage() {
-  const requests = useResource<{ tickets: Ticket[] }>('/api/support')
+  const tickets = useResource<{ tickets: Ticket[] }>('/api/support')
+  const open = tickets.data?.tickets.filter(ticket => ticket.status === 'open' || ticket.status === 'in_review').length ?? 0
+  const replies = tickets.data?.tickets.filter(ticket => ticket.response).length ?? 0
   return <AccountPage title="Support">
     <p className="status-note">In an emergency, call 911 or local emergency services first. This inbox is not an emergency service.</p>
-    <SettingsGroup title="Start a request">
-      {Object.entries(supportCategories).map(([key, category]) => <SettingsLink key={key} href={`/profile/settings/support/new/${key}`} title={category.title} description={category.description} />)}
-    </SettingsGroup>
-    <ResourceState loading={requests.loading} error={requests.error} retry={requests.refresh}>{requests.data && <SettingsGroup title="Your requests">
-      {requests.data.tickets.map(ticket => <SettingsDisclosure key={ticket.id} title={ticket.subject} description={`Sent ${new Date(ticket.created_at).toLocaleDateString()}`} value={ticket.status.replaceAll('_', ' ')}>
-        <p className="muted" style={{ overflowWrap: 'anywhere' }}>Reference: {ticket.id}</p>
-        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{ticket.message}</p>
-        {ticket.response ? <><h3>Response</h3><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{ticket.response}</p></> : <p className="muted">No response recorded yet.</p>}
-      </SettingsDisclosure>)}
-      {!requests.data.tickets.length && <div className="settings-link info"><span className="settings-row-text"><strong>No requests yet</strong></span></div>}
-      <SettingsAction title="Refresh requests" disabled={requests.loading} onClick={() => void requests.refresh()} />
-    </SettingsGroup>}</ResourceState>
-    <p className="settings-hint" style={{ marginTop: -12 }}>Sending a request records it; it does not automatically approve a refund or change a decision.</p>
+    <ResourceState loading={tickets.loading} error={tickets.error} retry={tickets.refresh}>
+      <SettingsGroup title="How can we help?">
+        <SettingsLink href="/profile/settings/support/tickets" title="Tickets" description="Inbox, Outbox and Status" value={tickets.data ? `${open} open${replies ? ` · ${replies} ${replies === 1 ? 'reply' : 'replies'}` : ''}` : undefined} />
+        <SettingsLink href="/profile/settings/support/new" title="New request" description="Order issues, questions, suggestions, feedback, appeals and privacy" />
+        <SettingsLink href="/help" title="Browse resources" description="Guides, official resources, Terms and Privacy" />
+      </SettingsGroup>
+    </ResourceState>
   </AccountPage>
 }

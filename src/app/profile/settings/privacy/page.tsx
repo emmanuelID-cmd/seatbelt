@@ -37,7 +37,7 @@ export default function PrivacyPage() {
     <SettingsGroup title="Your data">
       <SettingsAction title={busy ? 'Processing…' : 'Download account data'} description="Account details, preferences, and up to 1,000 recent rides and support requests as a JSON file" disabled={busy} onClick={() => void download()} />
       <SettingsLink href="/profile/settings/data-usage" title="How Seatbelt uses data" />
-      <SettingsLink href="/profile/settings/support/new/privacy" title="Contact privacy support" description="Older records or other categories" />
+      <SettingsLink href="/profile/settings/support/new?type=privacy" title="Contact privacy support" description="Older records or other categories" />
     </SettingsGroup>
     <SettingsGroup>
       {account.data.preferences.account_state === 'deletion_requested' ? <SettingsInfo title="Deletion requested" description="Your request is recorded. Contact privacy support to check its progress." /> : <SettingsLink href="/profile/settings/privacy/delete" title="Request account deletion" danger />}
