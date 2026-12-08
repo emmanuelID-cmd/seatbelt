@@ -1,40 +1,48 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import AccountPage, { Feedback } from '@/components/AccountPage'
+import AccountPage, { Feedback, SettingsGroup, SettingsInfo, SettingsToggle } from '@/components/AccountPage'
 import { apiRequest } from '@/lib/apiClient'
-import type { LocationStatus, NearbyResult, SharingSession } from '@/lib/location'
+import type { LocationStatus, NearbyDriver, NearbyResult, SharingSession } from '@/lib/location'
 
 const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || ''
 const mapboxConfigured = mapboxToken.startsWith('pk.')
 
-function AreaMap({ center }: { center: { latitude: number; longitude: number } }) {
-  const [visible, setVisible] = useState(false)
+const MAP_ZOOM = 12, MAP_W = 640, MAP_H = 400
+/** Web Mercator pixel offset of a point from the map centre at MAP_ZOOM. */
+function offset(center: { latitude: number; longitude: number }, point: { latitude: number; longitude: number }) {
+  const scale = 256 * 2 ** MAP_ZOOM
+  const y = (lat: number) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * scale }
+  return { x: (point.longitude - center.longitude) / 360 * scale, y: y(point.latitude) - y(center.latitude) }
+}
+const metersPerPixel = (latitude: number) => 156543.03392 * Math.cos(latitude * Math.PI / 180) / 2 ** MAP_ZOOM
+
+function AreaMap({ center, drivers, radiusFeet, show, onShow, onHide }: { center: { latitude: number; longitude: number }; drivers: NearbyDriver[]; radiusFeet: number | null; show: boolean; onShow: () => void; onHide: () => void }) {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const source = `https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/${center.longitude.toFixed(5)},${center.latitude.toFixed(5)},${MAP_ZOOM}/${MAP_W}x${MAP_H}?access_token=${encodeURIComponent(mapboxToken)}`
   useEffect(() => {
-    if (!visible || state !== 'loading') return
+    if (!show || state !== 'loading') return
     const timeout = window.setTimeout(() => setState('error'), 15000)
     return () => window.clearTimeout(timeout)
-  }, [visible, state, attempt])
+  }, [show, state, attempt, source])
   if (!mapboxConfigured) return <p className="status-note">The map is unavailable because Mapbox is not configured with a public map token. The nearby list works without a map.</p>
   if (Math.abs(center.latitude) > 85.0511) return <p className="status-note">The map cannot display this polar area. Use the nearby list.</p>
-  // Only the rounded search area is sent to Mapbox, never precise GPS or Driver positions.
-  const source = `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/${center.longitude},${center.latitude},9/640x400?access_token=${encodeURIComponent(mapboxToken)}`
-  return <section aria-label="Approximate search area map">
-    <p className="muted">Show a static map of your approximate search area. Loading it shares that area and your network address with Mapbox. Driver positions and travel routes are not sent to Mapbox.</p>
-    {!visible ? <button type="button" className="secondary-button" onClick={() => { setVisible(true); setState('loading') }}>Show area map</button> : <>
-      {state === 'loading' && <p role="status">Loading area map…</p>}
-      {state === 'error' ? <div><p role="alert">The map is temporarily unavailable. The nearby list remains available.</p><button type="button" className="secondary-button" onClick={() => { setAttempt(value => value + 1); setState('loading') }}>Retry map</button></div> : <figure style={{ margin: '16px 0' }}>
-        {/* A direct image preserves Mapbox attribution and avoids server caching of a location-derived image. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={attempt} src={source} alt="Street map of the approximate search area; no live Driver markers or routes" width={640} height={400} referrerPolicy="strict-origin" onLoad={() => setState('ready')} onError={() => setState('error')} style={{ width: '100%', height: 'auto', borderRadius: 8 }} />
-        <figcaption className="muted">Area overview only. See approximate Driver distances in the list.</figcaption>
-      </figure>}
-      <button type="button" className="secondary-button" onClick={() => setVisible(false)}>Hide map</button>
+  if (!show) return <div className="nearby-map-optin"><p className="muted">Showing the map sends the map area and your network address to Mapbox. Driver positions are not sent; their markers are drawn on your device.</p><button type="button" className="secondary-button" onClick={() => { setState('loading'); onShow() }}>Show map</button></div>
+  const circle = radiusFeet ? radiusFeet * 0.3048 / metersPerPixel(center.latitude) : 0
+  return <figure className="nearby-map" aria-label="Map of nearby Drivers">
+    {/* A direct image preserves Mapbox attribution and avoids server caching of a location-derived image. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img key={`${source}:${attempt}`} src={source} alt="Street map around your search position" width={MAP_W} height={MAP_H} referrerPolicy="strict-origin" onLoad={() => setState('ready')} onError={() => setState('error')} />
+    {state === 'ready' && <>
+      {circle > 0 && <span className="nearby-radius" style={{ width: `${circle * 2 / MAP_W * 100}%`, aspectRatio: '1' }} aria-hidden="true" />}
+      <span className="nearby-you" aria-hidden="true" />
+      {drivers.map(driver => { const d = offset(center, driver); return <span key={driver.driverId} className="nearby-driver" style={{ left: `${50 + d.x / MAP_W * 100}%`, top: `${50 + d.y / MAP_H * 100}%` }} aria-hidden="true" /> })}
     </>}
-  </section>
+    {state === 'loading' && <p role="status" className="nearby-map-state">Loading map…</p>}
+    {state === 'error' && <p role="alert" className="nearby-map-state">The map is temporarily unavailable. <button type="button" className="linklike" onClick={() => { setAttempt(value => value + 1); setState('loading') }}>Retry</button></p>}
+    <figcaption><button type="button" className="linklike" onClick={onHide}>Hide map</button></figcaption>
+  </figure>
 }
 
 function positionError(error: GeolocationPositionError) {
@@ -50,17 +58,25 @@ function deviceLocation() {
       return
     }
     navigator.geolocation.getCurrentPosition(resolve, error => reject(new Error(positionError(error))), {
-      enableHighAccuracy: false, timeout: 15000, maximumAge: 15000,
+      enableHighAccuracy: true, timeout: 15000, maximumAge: 15000,
     })
   })
 }
 
-function coarsePosition(position: GeolocationPosition) {
-  return {
-    latitude: Math.round(position.coords.latitude * 50) / 50,
-    longitude: Math.round(position.coords.longitude * 50) / 50,
-  }
+function exactPosition(position: GeolocationPosition) {
+  return { latitude: position.coords.latitude, longitude: position.coords.longitude }
 }
+/** A uniformly random point within radiusFeet of the device position, chosen on the device. */
+function riderPosition(position: GeolocationPosition, radiusFeet: number | null) {
+  const exact = exactPosition(position)
+  if (!radiusFeet) return exact
+  const meters = radiusFeet * 0.3048 * Math.sqrt(Math.random()), angle = Math.random() * 2 * Math.PI
+  const latitude = exact.latitude + meters * Math.cos(angle) / 111320
+  const longitude = exact.longitude + meters * Math.sin(angle) / (111320 * Math.cos(exact.latitude * Math.PI / 180))
+  return { latitude, longitude }
+}
+const RADIUS_STEPS = [25, 50, 75, 100, 125, 150, 175, 200]
+const milesText = (driver: NearbyDriver) => { const miles = driver.miles ?? driver.approximateMiles ?? 0; return miles < 0.1 ? 'Under 0.1 mi' : `${miles.toFixed(miles < 10 ? 2 : 1)} mi` }
 
 function message(error: unknown) {
   return error instanceof Error ? error.message : 'Location is temporarily unavailable. Please try again.'
@@ -95,6 +111,9 @@ export default function NearbyPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('Location sharing is off on this page.')
   const [clock, setClock] = useState(0)
+  const [approximate, setApproximate] = useState(true)
+  const [radiusFeet, setRadiusFeet] = useState(100)
+  const [showMap, setShowMap] = useState(false)
   const watch = useRef<number | null>(null)
   const refresh = useRef<ReturnType<typeof setInterval> | null>(null)
   const session = useRef<string | null>(null)
@@ -234,7 +253,7 @@ export default function NearbyPage() {
         updating = true
         try {
           await locationRequest<{ expiresAt: string }>('/api/location', {
-            method: 'POST', body: JSON.stringify({ action: 'update', sharingId: started.sharingId, ...coarsePosition(position) }),
+            method: 'POST', body: JSON.stringify({ action: 'update', sharingId: started.sharingId, ...exactPosition(position) }),
           })
           if (!isCurrent()) return
           lastSent = Date.now()
@@ -249,7 +268,7 @@ export default function NearbyPage() {
       watch.current = navigator.geolocation.watchPosition(
         position => { void publish(position) },
         error => { void failSharing(positionError(error)) },
-        { enableHighAccuracy: false, timeout: 15000, maximumAge: 15000 },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 15000 },
       )
       // Stationary devices need fresh fixes too; never renew presence with an old fix.
       refresh.current = setInterval(() => {
@@ -278,7 +297,7 @@ export default function NearbyPage() {
     try {
       const position = await deviceLocation()
       if (!mounted.current || activeSearch !== searchGeneration.current) return
-      const area = coarsePosition(position)
+      const area = riderPosition(position, approximate ? radiusFeet : null)
       const nearby = await locationRequest<NearbyResult>('/api/location/nearby', { method: 'POST', body: JSON.stringify(area) })
       if (!mounted.current || activeSearch !== searchGeneration.current) return
       setClock(Date.now())
@@ -293,48 +312,41 @@ export default function NearbyPage() {
 
   const drivers = result?.drivers.filter(driver => Date.parse(driver.expiresAt) > clock) ?? []
 
+  const canShare = Boolean(status?.canShare || status?.sharing || sharing)
   return <AccountPage title="Nearby" showBack={false}>
     <Feedback error={error} />
-    <section className="panel" aria-labelledby="nearby-drivers-heading">
-      <h2 id="nearby-drivers-heading">Find nearby Drivers</h2>
-      <p>See participating, verified Drivers within approximately 10 miles. Your search location is used once and is not published or saved.</p>
-      <button type="button" className="primary-button" onClick={() => void findNearby()} disabled={searching}>
+    <section aria-labelledby="nearby-drivers-heading">
+      <h2 id="nearby-drivers-heading" className="sr-only">Find nearby Drivers</h2>
+      {searchArea ? <AreaMap center={searchArea} drivers={drivers} radiusFeet={approximate ? radiusFeet : null} show={showMap} onShow={() => setShowMap(true)} onHide={() => setShowMap(false)} />
+        : !mapboxConfigured && <p className="status-note">The map is unavailable because Mapbox is not configured. The nearby list works without a map.</p>}
+      <div className="proximity-control">
+        <label className="proximity-switch" htmlFor="approximate"><input id="approximate" type="checkbox" role="switch" className="settings-switch" checked={approximate} onChange={event => setApproximate(event.target.checked)} />Approximate</label>
+        <div className={`proximity-slider${approximate ? '' : ' off'}`}>
+          <label htmlFor="radius" className="proximity-value">{approximate ? `${radiusFeet} ft / ${(radiusFeet * 0.3048).toFixed(1)} m` : 'Off · precise location'}</label>
+          <input id="radius" type="range" min={25} max={200} step={25} list="radius-steps" value={radiusFeet} disabled={!approximate} aria-valuetext={`${radiusFeet} feet, ${(radiusFeet * 0.3048).toFixed(1)} meters`} onChange={event => setRadiusFeet(Number(event.target.value))} />
+          <datalist id="radius-steps">{RADIUS_STEPS.map(step => <option key={step} value={step} />)}</datalist>
+          <div className="proximity-ticks" aria-hidden="true">{RADIUS_STEPS.map(step => <span key={step} className={approximate && step === radiusFeet ? 'on' : ''}>{step}</span>)}</div>
+        </div>
+      </div>
+      <button type="button" className="primary-button nearby-find" onClick={() => void findNearby()} disabled={searching}>
         {searching ? 'Finding nearby Drivers…' : 'Find nearby Drivers'}
       </button>
-      {searchArea && <AreaMap key={`${searchArea.latitude},${searchArea.longitude}`} center={searchArea} />}
-      {!searchArea && !mapboxConfigured && <p className="status-note">The map is unavailable because Mapbox is not configured. The nearby list works without a map.</p>}
+      <p className="settings-hint" style={{ marginTop: 4 }}>Refreshes the map and list. Your search position is used for this search only; it is not shown to Drivers or saved.</p>
       <div aria-live="polite" aria-busy={searching}>
-        {!result && !searching && <p className="muted">Choose Find nearby Drivers to request your device location.</p>}
-        {result && drivers.length === 0 && <p>No active Driver positions are available in this area. Refresh the search to check again.</p>}
-        {drivers.length > 0 && <>
-          <p>Up to 50 nearby Drivers. Positions and distances are approximate, not routes or travel distances.</p>
-          <ul className="data-list">{drivers.map(driver => <li key={driver.driverId}>
-            <strong>Nearby Driver</strong>
-            <span> · {driver.approximateMiles < 1 ? 'Less than approximately 1 mile away' : 'Approximately ' + driver.approximateMiles + (driver.approximateMiles === 1 ? ' mile away' : ' miles away')}</span>
-          </li>)}</ul>
-          <Link href="/feed" className="settings-link">Browse ride offers</Link>
-        </>}
+        {!result && !searching && <p className="muted">Choose Find nearby Drivers to use your device location.</p>}
+        {result && drivers.length === 0 && <p className="status-note">No Drivers are sharing nearby right now. Try again in a moment.</p>}
+        {drivers.length > 0 && <SettingsGroup title={`Nearby Drivers · within ${result?.radiusMiles ?? 10} mi`}>
+          {drivers.map(driver => <SettingsInfo key={driver.driverId} title="Nearby Driver" value={milesText(driver)} />)}
+        </SettingsGroup>}
       </div>
     </section>
-    <section className="panel" aria-labelledby="sharing-heading">
-      <h2 id="sharing-heading">Driver location sharing</h2>
-      <p>Start sharing to opt in to displaying your approximate position to signed-in members while this page is open. Rider positions are never shown in nearby discovery.</p>
-      {loading && <p role="status">Checking sharing availability…</p>}
-      {status?.reason && <p className="status-note">{status.reason} <Link href="/profile/settings">Review account settings</Link></p>}
-      <p role="status">{notice}</p>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <button type="button" className="primary-button" onClick={() => void startSharing()} disabled={starting || stopping || sharing}>
-          {starting ? 'Starting sharing…' : sharing ? 'Sharing location' : 'Start sharing'}
-        </button>
-        <button type="button" className="secondary-button" onClick={() => void stopSharing()} disabled={stopping}>
-          {stopping ? 'Stopping sharing…' : 'Stop sharing'}
-        </button>
-      </div>
-    </section>
-    <section className="panel" aria-labelledby="travel-history-heading">
-      <h2 id="travel-history-heading">Travel History</h2>
-      <p>No route or travel distance is recorded by Nearby. Your private Travel History shows completed rides and verified distance when available.</p>
-      <Link href="/profile/settings/travel-history" className="settings-link">Open Travel History</Link>
-    </section>
+    {loading && <p role="status" className="muted">Checking sharing availability…</p>}
+    {canShare && <section aria-labelledby="sharing-heading">
+      <SettingsGroup title="Driver location sharing">
+        <SettingsToggle id="driver-sharing" title="Share my location" description={starting ? 'Starting…' : stopping ? 'Stopping…' : 'Your exact position is shown to signed-in members while this page is open'} checked={sharing} disabled={starting || stopping} onChange={value => void (value ? startSharing() : stopSharing())} />
+      </SettingsGroup>
+      {status?.reason && <p className="status-note">{status.reason}</p>}
+      <p className="settings-hint" role="status" style={{ marginTop: -12 }}>{notice}</p>
+    </section>}
   </AccountPage>
 }

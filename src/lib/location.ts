@@ -12,7 +12,8 @@ export type NearbyDriver = {
   driverId: string
   latitude: number
   longitude: number
-  approximateMiles: number
+  miles?: number
+  approximateMiles?: number
   expiresAt: string
 }
 
@@ -57,8 +58,9 @@ export function coordinates(body: Record<string, unknown>) {
       typeof longitude !== 'number' || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new LocationError('A valid device location is required. Retry the location request.')
   }
-  // Precise browser coordinates never reach persistent storage.
-  return { latitude: Math.round(latitude * 50) / 50, longitude: Math.round(longitude * 50) / 50 }
+  // Drivers share precise positions; Riders may send a position already offset on their device
+  // within their chosen radius (Privacy Policy, Section 4). Six decimals is about 10 cm.
+  return { latitude: Math.round(latitude * 1e6) / 1e6, longitude: Math.round(longitude * 1e6) / 1e6 }
 }
 
 export function sharingId(value: unknown, required: boolean) {
