@@ -1,4 +1,5 @@
 'use client'
+import AccountPage from '@/components/AccountPage'
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import FieldHelp from '@/components/FieldHelp'
@@ -21,14 +22,13 @@ export default function ResetPasswordPage() {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) { setError(error.message); setLoading(false); return }
     setDone(true)
-    setTimeout(() => { window.location.href = '/login' }, 2000)
+    setTimeout(() => { window.location.href = '/landing' }, 2000)
     setLoading(false)
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div style={{ width: '100%', maxWidth: '400px', background: '#1a1a1a', borderRadius: '16px', padding: '28px', border: '0.5px solid #2a2a2a' }}>
-        <h2 style={{ color: '#e0e0e0', fontSize: '20px', fontWeight: '600', marginBottom: '8px' }}>Reset your password</h2>
+    <AccountPage title="Reset password" back="/landing">
+      <div className="auth-narrow" style={{ background: '#1a1a1a', borderRadius: '16px', padding: '28px', border: '0.5px solid #2a2a2a' }}>
         <p style={{ color: '#555', fontSize: '13px', marginBottom: '24px' }}>Enter your new password below</p>
 
         {error && (
@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
 
         {done ? (
           <div style={{ textAlign: 'center', color: '#6dba6d', fontSize: '15px', padding: '20px 0' }}>
-            ✅ Password updated! Redirecting to login...
+            ✅ Password updated! Redirecting to sign in…
           </div>
         ) : (
           <>
@@ -67,6 +67,6 @@ export default function ResetPasswordPage() {
           </>
         )}
       </div>
-    </div>
+    </AccountPage>
   )
 }

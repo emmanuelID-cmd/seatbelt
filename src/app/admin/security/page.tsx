@@ -32,7 +32,7 @@ export default function AdminSecurityPage() {
   const loadSecurity = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) {
-      router.replace('/login')
+      router.replace('/landing')
       return
     }
 

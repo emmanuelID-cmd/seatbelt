@@ -63,7 +63,7 @@ export function useAccount() { return useResource<AccountData>('/api/account') }
 
 export function ResourceState({ loading, error, retry, children }: { loading: boolean; error: string; retry: () => unknown; children: ReactNode }) {
   if (loading) return <p role="status" className="status-note">Loading…</p>
-  if (error) return <section className="panel"><Feedback error={error} /><button type="button" className="secondary-button" onClick={() => void retry()}>Try again</button><p><Link href="/login">Sign in</Link></p></section>
+  if (error) return <section className="panel"><Feedback error={error} /><button type="button" className="secondary-button" onClick={() => void retry()}>Try again</button><p><Link href="/landing">Sign in</Link></p></section>
   return <>{children}</>
 }
 
@@ -101,7 +101,7 @@ export function SignOutButton() {
       await apiRequest('/api/location', { method: 'POST', body: JSON.stringify({ action: 'stop' }), signal: AbortSignal.timeout(5000) }).catch(() => undefined)
       const result = await supabase.auth.signOut()
       if (result.error) { setError('Sign out could not finish. Please try again.'); return }
-      router.replace('/login')
+      router.replace('/landing')
       router.refresh()
     } catch { setError('Sign out could not finish. Please try again.') }
     finally { setBusy(false) }
