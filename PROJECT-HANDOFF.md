@@ -110,3 +110,43 @@ then `developer` fast-forwards to the same tip. `main` is not touched.
 
 - Verify signed-in pages with a real account on a restarted dev server, then
   apply the Nearby migration and plan the follow-ups above.
+
+## 2026-12-08 — Support inbox, request form and documentation update
+
+**Branch:** `feature/ui-ux-build`, pushed to `fork` from baseline `5a3505e`;
+then `developer` and `manny/seatbelt` fast-forward to the same tip. `main`
+waits for testing and approval of the deployed version.
+
+### Current state
+
+- Support follows the approved design: How can we help?, Tickets (Inbox,
+  Outbox, Status with search and filters, one thread per ticket) and one New
+  request form with dropdowns, required Subject and Details, character counts
+  and standard messages.
+- The PRD, guides and supporting documents describe the current product.
+
+### Completed
+
+- Support hub, Tickets and the New request form, including Lost item, App or
+  technical problem and Payout issue types and the handled safety,
+  duplicate-refund and unrecognized-charge cases.
+- PRD v2, guides, guidance plans, the Refund Auditor guide and Terms
+  corrections; superseded notes on historical records; FAQ and Nearby copy.
+
+### Validation
+
+- `npx tsc --noEmit`, ESLint (0 errors), lightningcss, `next build` and
+  `node --test` (13 passed); `git diff --check` for the full range.
+- Signed-in pages, including Support, were not checked in a browser.
+
+### Unresolved or deferred
+
+- Attorney review: Privacy Policy Section 4, newsletter consent, hands-free
+  wording while voice is unavailable, text-update clause and the fare split.
+- Apply the Nearby migration; ticket replies, stored status history and
+  server-side ticket search remain follow-ups.
+
+### Resume point
+
+- Test the deployed version with a real account; once approved,
+  fast-forward `main` to the tested tip.
