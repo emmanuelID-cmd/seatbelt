@@ -55,7 +55,11 @@ Seatbelt may use information to:
 
 ## 4. GPS and Location Information
 
-The current Nearby feature stores only rounded, opt-in Driver locations for short-lived discovery. The last discovery position expires within two minutes; precise device coordinates and route history are not persisted by that feature. Freezing an account, requesting deletion, stopping sharing, or losing Driver eligibility removes discovery access. An optional Mapbox area map receives only a rounded search-area center after the user chooses to show it; Driver positions are not sent to that map provider. Future ride telemetry described below requires separate provider configuration and approved controls before activation.
+Nearby helps Riders find Drivers who choose to share their location. When a Driver turns on location sharing, Seatbelt uses the Driver's precise device location for short-lived discovery and shows it to signed-in members using Nearby. The last shared position expires within two minutes, and Nearby does not keep route history. Turning sharing off, leaving Nearby, signing out, freezing the account, requesting deletion, or losing Driver eligibility stops sharing.
+
+When a Rider searches Nearby, the Rider chooses whether Seatbelt uses their precise location or an approximate area. An approximate area is a circle the Rider sets between 25 and 200 feet (about 8 to 61 meters) around their position, 100 feet (about 30 meters) by default. The search location is used for that search only; it is not shown to Drivers or saved by Nearby.
+
+An optional Mapbox map loads only after the user chooses to show it. Mapbox receives the map area, not Driver positions; Seatbelt draws Driver markers on the user's device. Future ride telemetry described below requires separate provider configuration and approved controls before activation.
 
 During an active ride or applicable waiting period, participating Drivers and Riders may view live location information to coordinate pickup, route progress, distance, and estimated arrival.
 

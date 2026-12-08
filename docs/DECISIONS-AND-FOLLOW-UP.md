@@ -525,6 +525,28 @@ Status: Approved 2026-12-07 / built on `feature/ui-ux-build` / data gaps open
 - Implementation note: The Accessibility switches show "Not available yet" because no voice feature exists in the app. The Seatbelt group (About, Terms, Privacy Policy, Contact) shows only in installed-app display mode; the website footer carries those links.
 - Open questions: Tips are not recorded anywhere, so Ride history cannot show a tip until tipping is built. Ride `route_coordinates` are never written, and stops or intermittent waits are not recorded, so the ride map and the full interval timeline appear once that data exists. Where Accessibility settings are stored (recommended: on the account) is decided when voice features are built. Official resources has no in-app page yet. No staff role exists (`admin_roles` allows only `admin`), so the STAFF stamp cannot appear until one is added. Yearly plan prices are shown as text; checkout supports one Stripe price per plan.
 
+## Nearby Location Precision
+
+Status: Approved 2026-12-07 / Attorney and privacy review required / built on `feature/ui-ux-build`, migration not yet applied
+
+- Requirement (approved): A Driver who turns on Nearby sharing shares their precise device location, so Riders are not pushed outside the pickup boundary by rounding. A Rider chooses precise location or an approximate area: a circle set with a stepped slider from 25 to 200 feet (about 8 to 61 meters) in 25-foot steps, 100 feet (about 30 meters) by default, labelled in feet and meters. The approximate area stays well inside the 580-foot (176.784 m) pickup geofence.
+- Requirement (approved): The control is one line under the Nearby map: a small Approximate switch on the left with the stepped radius slider always shown right next to it; the switch enables the slider (approximate area) or disables it (precise location). Find nearby Drivers refreshes the map. The optional Mapbox map receives only the map area; Driver markers are drawn on the device.
+- Affected files: [Privacy Policy](Privacy-Policy.md) Section 4; `src/lib/location.ts`, `src/app/api/location/`, and `src/app/nearby/page.tsx` when built. The published `public/legal/` copy has no Nearby paragraph and is unchanged until its publishing relationship is established.
+- Attorney/privacy review: Precise Driver location shown to signed-in members, the two-minute retention of the last shared position, and New York location-privacy requirements.
+- Implementation note: Migration `20261207120000_nearby_precise_driver_location.sql` stores shared Driver positions to six decimals and returns distance to two decimals; the Rider's device picks a random point within the chosen radius before searching. The migration must be applied to each database before precise discovery works.
+- Open questions: Should precise Driver location be visible to every signed-in member or only to Riders searching Nearby?
+
+## Feed, Post, Messages and Notifications UI
+
+Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
+
+- Requirement (approved): Feed keeps its title while a Browse | My posts switch changes the list. Every post is one whole row showing the poster as first name and last initial, the route, time, seats and the estimated price range. My posts open in place with Edit post, View conversations (filtered to that post, with its pending-offer count) and Close post with an in-page confirmation. Create post, My rides and Sign out are removed from Feed.
+- Requirement (approved): Post a ride uses a Now | Schedule switch and puts the estimated price range and seats on one line, seats last. "Wager Price" reads "Estimated price" everywhere.
+- Requirement (approved): Messages lists each conversation as one whole row. A conversation shows a status card, the latest offer as one card with Accept and Counteroffer, chat bubbles and a one-field composer; it refreshes every 15 seconds while open. Cancel and accept confirm in the page. While a ride is in progress, the Driver sees a no-typing notice instead of the composer (screen-level only; server enforcement is a follow-up).
+- Requirement (approved): Notifications lists each notice as one whole row with an unread marker that opens in place and marks it read, plus one Mark all as read action. The tab pages show a header bell with an unread dot.
+- Affected files: `src/app/feed`, `src/app/post`, `src/app/dms`, `src/app/messages/[tripId]`, `src/app/notifications`, `src/app/nearby`, `src/components/HeaderBell.tsx`, `src/components/AppChrome.tsx`, `src/app/api/rides/posts/route.ts` (poster names and offer counts) and `src/app/api/notifications/route.ts` (mark all as read).
+- Open questions: Riders cannot send offers yet, so Counteroffer starts a message with a price. Address suggestions and a route preview on Post need a geocoding provider and a privacy review.
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.
