@@ -260,7 +260,7 @@ export default function NearbyPage() {
           setStarting(false)
           setSharing(true)
           setStatus({ canShare: true, sharing: true, locationSharing: true, reason: null })
-          setNotice('Sharing an approximate Driver position. Updates expire within two minutes if sharing is interrupted.')
+          setNotice('Sharing your precise Driver position with signed-in members while this page is open. Updates expire within two minutes if sharing is interrupted.')
         } catch (error) { await failSharing(message(error)) }
         finally { updating = false }
       }
