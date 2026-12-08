@@ -58,3 +58,55 @@ history from the earlier collaboration build and is not updated.
   correctly before any edits, then translate it into the product UI using the
   ux-design-reference skill, the Universal Navigation skill, and the Next.js
   docs in `node_modules/next/dist/docs/`.
+
+## 2026-12-07 — Product UI build: every page, banner and public site
+
+**Branch:** `feature/ui-ux-build`, pushed to `fork` from baseline `06f0e08`;
+then `developer` fast-forwards to the same tip. `main` is not touched.
+
+### Current state
+
+- Every product page is rebuilt from the approved Mockup Finder design on the
+  live dark theme: whole-row lists, one pinned Seatbelt banner, one back-arrow
+  rule, and the session switch on Profile only.
+- Sign-in lives on Landing; sign-up and forgot password share one page; every
+  new account starts as a Rider.
+- Decision log and check-list record each approved rule, deferred item and
+  pending verification.
+
+### Completed
+
+- Profile and Settings: grouped whole-row Settings, Accessibility,
+  notifications with a separate newsletter page, vehicle registration,
+  combined Ride history (map opt-in, timeline, price, complaint, refund,
+  cancel), membership crests, staff stamps and three-column plans.
+- Feed, Nearby, Post a ride, Messages and Notifications, including precise
+  Driver location with a Rider proximity radius and its migration.
+- Landing, sign-up and forgot password, About hub with the fare split by
+  plan, Help and legal with guides and official resources, Contact, Under
+  construction pages, Admin opening on Analytics, and the Driver setup
+  checklist.
+- Privacy Policy Section 4 describes precise Driver location and the Rider's
+  approximate area.
+
+### Validation
+
+- `npx tsc --noEmit`, ESLint (0 errors), lightningcss, `next build` and
+  `node --test` (13 passed).
+- Public pages measured in Chrome at 390 px and 1280 px: one back arrow at
+  identical coordinates, banner pinned, no horizontal scroll.
+- Signed-in pages were not checked in a browser (no test account).
+
+### Unresolved or deferred
+
+- Apply `20261207120000_nearby_precise_driver_location.sql` to each Supabase
+  database; attorney and privacy review of the Privacy Policy, newsletter
+  consent and hands-free text; verify the marketing metrics.
+- Follow-ups: tipping, recorded routes and waits, voice features, payment
+  sheet restyle, per-document uploads, Admin counts, server-enforced Driver
+  typing rule, Rider offers. Deferred: Admin/Staff session, Diamond plan.
+
+### Resume point
+
+- Verify signed-in pages with a real account on a restarted dev server, then
+  apply the Nearby migration and plan the follow-ups above.
