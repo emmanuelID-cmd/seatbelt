@@ -547,6 +547,30 @@ Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
 - Affected files: `src/app/feed`, `src/app/post`, `src/app/dms`, `src/app/messages/[tripId]`, `src/app/notifications`, `src/app/nearby`, `src/components/HeaderBell.tsx`, `src/components/AppChrome.tsx`, `src/app/api/rides/posts/route.ts` (poster names and offer counts) and `src/app/api/notifications/route.ts` (mark all as read).
 - Open questions: Riders cannot send offers yet, so Counteroffer starts a message with a price. Address suggestions and a route preview on Post need a geocoding provider and a privacy review.
 
+## Sign-up, Landing, Driver Setup, Admin and Help UI
+
+Status: Approved 2026-12-07 / built on `feature/ui-ux-build` / Admin session deferred
+
+- Requirement (approved): Sign-up has no account-type or session choice. Every new account can ride and drive and starts in the Rider session. An "I also want to drive with Seatbelt" checkbox reveals the vehicle details, with a short notice: driving needs an approved eligibility review, the account rides until it passes, and non-driving features stay available if it fails. Vehicle details may be left incomplete and finished in Driver setup; the Driver session remains reachable with limited access.
+- Requirement (approved): Sign-in lives only on Landing, under a Get started | How it works switch: Get started shows the sign-in form with Sign up and Forgot password links below it. Sign up and Forgot password are two tabs of one account page (`/login`); under Forgot password, "Forgot the email you used?" covers the case where both are forgotten. After sign-in there is no session dialog: returning members continue in their last session and switch on Profile.
+- Requirement (approved): Landing has one Sign in (the header keeps only the logo and About). How it works is a tab with the four steps, Join Seatbelt (opens the Sign up tab) and a Learn more about Seatbelt row to About; the mission, audiences and metrics live only on About, so each text exists in one place.
+- Requirement (approved): About is the story only: a hub (`/about`) with Mission, founder and vision; How it works; Who it's for; and Metrics (the fare split by plan: Bronze 90/10, Silver 92.5/7.5, Gold 95/5, locked at ride confirmation, 0% commission on Driver cancellation compensation), then Policies and Join Seatbelt, using the mockup's wording.
+- Requirement (approved): Phone and website differ by use. The app keeps members signed in until they sign out and has no website header or footer, so Settings carries the links: Contact under Help; Help and legal, About, Careers, Partners and Affiliates under Seatbelt (app only). The website carries About, Careers, Partners, Affiliates, Contact and the legal links in its footer. About uses the shared page shell. Careers, Partners and Affiliates are their own Under construction pages and are not linked from About; Contact shows the support email and 911 first.
+- Requirement (approved): Help and legal (`/help`) gathers the guides (rendered from `docs/guidance`), Official resources (verified links, new tab, not-affiliated notice), Contact, and the Terms and Privacy Policy, which gain an "On this page" list of every section. The footer and Settings > Seatbelt link to it.
+- Requirement (approved): Driver setup lists what is still needed as whole rows with their status; Admin opens on Analytics with the administrator tools below it.
+- Deferred: An Admin and Staff session, separate from Rider and Driver, whose home is Analytics. Starting a session as Staff or Admin is decided later; the consistency-page pattern does not apply to it in the same way.
+- Affected files: `src/app/login`, `src/app/forgot-password`, `src/app/landing`, `src/app/about`, `src/app/careers`, `src/app/partners`, `src/app/affiliates`, `src/app/contact`, `src/app/help`, `src/lib/guides.ts`, `src/components/PolicyDocument.tsx`, `src/components/UnderConstruction.tsx`, `src/components/SiteFooter.tsx`, `src/app/driver-eligibility`, `src/app/admin`.
+- Open questions: Driver documents still upload on one Driver setup page (one page per document is a follow-up). Admin tool rows do not yet show waiting counts. The metrics (60–80% less than traditional rideshare, $0 surge pricing, 100% community owned) were carried over from the earlier website and must be verified before publication.
+
+## Site Banner and Back Navigation
+
+Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
+
+- Requirement (approved): Every page has one pinned banner on the website and on phones: the Seatbelt logo and the word SEATBELT on the left (home link), and on signed-in pages the notifications bell and the settings gear on the right, at the same elevation as the brand. Signed-out pages show only About on Landing.
+- Requirement (approved): The back arrow follows one rule everywhere (consistency-page). On tablet and desktop it sits in the banner no more than 1.5rem from the brand, vertically centred on the logo and word, followed by the page title. On phones it sits under the banner with the title, in the same place on every page. Landing and the five tab pages (Feed, Nearby, Post, Messages, Profile) have no back arrow.
+- Requirement (approved): Settings and every page, including Help, legal documents, guides, Contact, Under construction pages, the account page and Reset password, use the same page shell; the app shell no longer draws a separate back row, and pages no longer carry their own logo, bell or gear.
+- Affected files: `src/components/AppChrome.tsx`, `src/components/AccountPage.tsx`, `src/components/BrandLogo.tsx`, `src/components/PolicyDocument.tsx`, `src/components/UnderConstruction.tsx`, `src/app/globals.css`, and the pages moved onto the shared shell.
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.
