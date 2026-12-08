@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import AccountPage from '@/components/AccountPage'
+import AccountPage, { SettingsGroup, SettingsLink } from '@/components/AccountPage'
 import { useAccount, ResourceState } from '@/app/profile/settings/_components'
 import { driverRequirements } from '@/lib/driverAccess'
 import { supabase } from '@/lib/supabase'
@@ -229,15 +229,16 @@ export default function DriverEligibilityPage() {
     finally { setChecking(false) }
   }
   return (
-    <AccountPage title="Driver Eligibility" back="/profile">
+    <AccountPage title="Driver setup" back="/profile">
       <ResourceState loading={loading || account.loading} error={account.error || loadError} retry={() => Promise.all([refreshStatus(), account.refresh()])}>
         <section className="panel" aria-label="Driver access">
           <h2>{requirements.length ? 'Driver setup: limited access' : 'Driver requirements complete'}</h2>
           <p>Complete and maintain all requirements before providing rides. Setup remains available; posting as a Driver and sending offers require full eligibility.</p>
           {account.data && !account.data.profile.is_driver && <p role="status">Driver mode is not enabled for this account. <Link href="/profile/settings/support">Contact support</Link>.</p>}
           {account.data && account.data.preferences.account_state !== 'active' && <p role="status">Your account must be active. <Link href="/profile/settings/account">Review account status</Link>.</p>}
-          <ul>{requirements.map(item => <li key={item.name}><strong>{item.name}</strong>: {statusLabel(item.status)}. <Link href={item.href}>{item.action}</Link></li>)}</ul>
-          <div className="button-row"><button className="primary-button" disabled={checking || submitting} onClick={() => void checkAccess()}>{checking ? 'Checking access...' : 'Check access and enter Driver Feed'}</button><Link href="/profile/settings">Return to session settings</Link></div>
+          {requirements.length > 0 && <SettingsGroup title="Still needed">{requirements.map(item => <SettingsLink key={item.name} href={item.href} title={item.name} description={item.action} value={statusLabel(item.status)} />)}</SettingsGroup>}
+          <button className="primary-button" disabled={checking || submitting} onClick={() => void checkAccess()}>{checking ? 'Checking access...' : 'Check access and enter Driver Feed'}</button>
+          <SettingsGroup><SettingsLink href="/profile" title="Ride as a Rider while you wait" description="Switch sessions on your Profile" /></SettingsGroup>
         </section>
         <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
           <h2 style={{ margin: '0 0 10px', fontSize: '16px' }}>New York Driver documents</h2>
