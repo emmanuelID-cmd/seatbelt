@@ -30,7 +30,7 @@ The [Support Reviewer](REVIEWER.md) prepares the ticket and ride references, req
 
    **Approved refund standard:** The cancellation fee applies at cancellation. After investigating, the Auditor may refund the fee if direct or circumstantial evidence reasonably supports a finding that an avoidable Driver delay materially contributed to the Rider's cancellation. Proof of intent is unnecessary. A gap in location records alone is insufficient to establish that the Driver stopped moving. Record the evidence and reasoning supporting the decision.
 5. Apply the rule to the evidence. Seek clarification when a missing fact could change the outcome. Refer conflicts of interest, policy gaps, or cases outside assigned authority through the escalation pathway once defined.
-6. Record the decision, policy version, evidence and rationale, eligible amount and currency, and resolution method when applicable. Give the Rider the outcome, general reason, and any applicable next step or appeal option in My Tickets.
+6. Record the decision, policy version, evidence and rationale, eligible amount and currency, and resolution method when applicable. Give the Rider the outcome, general reason, and any applicable next step or appeal option in the ticket's thread (Settings → Support → Tickets).
 7. Track issuance separately. Reconcile prior or uncertain compensation before another payment attempt or a switch in resolution method.
 
 ### Device and API failures
@@ -68,7 +68,7 @@ If the Auditor finds that the Driver was justified in ending an in-progress ride
 
 Use the [shared review timeline](../REFUND-FUNDING-AND-DRIVER-EARNINGS.md#shared-rider-and-driver-review-timeline). Issue the written decision within 72 hours of receipt of a timely Rider refund request or Driver contest. Record proof of delivery, which starts the 168-hour appeal window. Reopen the existing ticket when the provider outcome changes, reconcile any outstanding amount, and post the applicable Inbox updates.
 
-In the internal record, identify the decision maker and date, evidence considered, policy and version applied, unresolved facts, decision and reasons, and any eligible amount and resolution method. If a prior decision is corrected, append a dated decision and reason linked to the earlier entry. The Rider sees the outcome, general reason, and any available next step in My Tickets.
+In the internal record, identify the decision maker and date, evidence considered, policy and version applied, unresolved facts, decision and reasons, and any eligible amount and resolution method. If a prior decision is corrected, append a dated decision and reason linked to the earlier entry. The Rider sees the outcome, general reason, and any available next step in the ticket's thread (Settings → Support → Tickets).
 
 Approval is a review outcome. Issuance requires the separately authorized payment or credit workflow. If a transaction is uncertain, preserve its reference and send it for reconciliation before any retry. If a request challenges a decision, record the challenge and follow an approved appeal path when available. Issuance permissions, appeal authority, and the evidence standard by ride event remain open in the [project checklist](../../check-list.md#open-decisions--refund-auditor-tickets-and-resources).
 

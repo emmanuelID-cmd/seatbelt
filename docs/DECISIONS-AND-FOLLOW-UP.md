@@ -580,6 +580,14 @@ Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
 - Requirement (approved): Handled cases: 911 notice for safety reasons, one refund case per order, missing refunds routed to the existing case, a linked refund offer after a complaint, no Order # needed for an unrecognized charge, and kept input on a failed submission.
 - Affected files: `src/lib/supportReasons.ts`, `src/app/profile/settings/support/`, Ride History and Privacy entry points, and [Support tickets and ride request reasons](SUPPORT-TICKET-REASONS.md).
 
+## Terms of Service Review Items from the UI Build
+
+Status: Attorney review required
+
+- Terms Section 8 says Drivers communicate only through voice features that are not yet available; consider interim wording until they launch.
+- The text-message update clause should say text updates apply once a provider is approved (Text is not set up yet).
+- The Terms describe fees generally; consider stating the plan-based fare split (Bronze 10%, Silver 7.5%, Gold 5% Seatbelt commission, locked at ride confirmation, 0% on Driver cancellation compensation).
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.

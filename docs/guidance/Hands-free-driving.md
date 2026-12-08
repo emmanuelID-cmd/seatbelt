@@ -4,11 +4,13 @@ This safety rule applies to every Driver on every membership tier.
 
 ## While a ride is in progress
 
-Keep your attention on the road. Use only Seatbelt's voice features to communicate:
+Keep your attention on the road. During a ride, communicate only through Seatbelt's voice features as they become available:
 
 - **Voice-to-text:** speak a message and Seatbelt types it for you.
 - **Audio messages:** record a short spoken message.
 - **Voice commands:** open requests, reply, and confirm actions by voice.
+
+These features are switched on in **Settings → Accessibility** and are not available yet. During an in-progress ride, Drivers get on-screen voice controls; at other times they stay off the screen. Until voice features launch, do not message during a ride: stop safely first.
 
 Typing in Seatbelt is turned off until the ride ends.
 

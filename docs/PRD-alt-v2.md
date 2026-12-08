@@ -91,10 +91,11 @@ Priorities are planning labels, not build authorization. “Approved” means ag
 ### Sub-journey: Rider, Driver, and Admin access
 
 - [P0] Rider and Driver sessions are available from the same account; users do not create separate Rider/Driver accounts at sign-up.
-- [P0] Users can switch Rider/Driver sessions from the profile when no active ride or drive is underway.
+- [P0] Every new account can ride and drive and starts in the Rider session. Sign-up has no account-type or session choice; an optional **I also want to drive with Seatbelt** checkbox opens the vehicle details, which may be finished later in Driver setup. Driving requires an approved eligibility review; until it passes the member rides, and non-driving features stay available if it fails. After sign-in there is no session dialog: members continue in their last session.
+- [P0] Users can switch Rider/Driver sessions from the profile when no active ride or drive is underway. Profile is the only place the session is chosen.
 - [P0] Disable the session-switch control during an active ride/drive and explain that the user must finish or cancel the active ride before switching.
 - [P0] An incompletely enrolled Driver may enter only a limited Driver view and cannot perform restricted Driver actions.
-- [P0] Admin privileges are separately authorized. An Admin may also use enabled Rider/Driver sessions; show an Admin badge when acting in regular user interactions.
+- [P0] Admin privileges are separately authorized. An Admin may also use enabled Rider/Driver sessions; show the ADMIN stamp (STAFF for staff) beside the name when acting in regular user interactions. Admin opens on Analytics; a separate Admin/Staff session is deferred.
 - [P0] Admin tools include protected analytics, eligibility, user/subscription information, reviews, support tickets, reports, security events, and app-version history. Record privileged actions. Never expose passwords or session secrets.
 
 ## User Journey 2: Rider and Driver discover and negotiate a ride
@@ -105,19 +106,19 @@ Priorities are planning labels, not build authorization. “Approved” means ag
 - [P0] Only an ONLINE/available Driver appears with live location in the availability feed. OFFLINE, AWAY, and BUSY Drivers do not appear as available or expose live location there. An active passenger’s exact route/location is not shown on the public availability map.
 - [P0] After 30 minutes without activity, set Driver status to AWAY to prevent availability pings when the Driver may not be present.
 - [P0] Nearby shows actual Drivers on a map using dark-blue car icons. Zooming does not resize icons. Normal zoom covers about 2 miles and shows at most the 50 nearest eligible cars; zoom-in narrows range and visible count; zoom-out covers up to 10 miles and shows up to 250 cars.
-- [P0] List eligible Drivers and their distance beneath Nearby. The Rider sees their own position or proximity circle. Selecting a Driver shows the route, driving distance, and ETA using the Rider's chosen location or allowed proximity area. Keep active passenger routes private.
+- [P0] List eligible Drivers and their distance beneath Nearby. The Rider sees their own position or proximity circle. Selecting a Driver shows the route, driving distance, and ETA using the Rider's chosen location or allowed proximity area. Keep active passenger routes private. Drivers who share use their precise device location; a Rider chooses precise location or an approximate area of 25–200 feet (100 feet by default) with the Approximate switch and stepped slider on one line under the map. Driver markers are drawn on the device; the map provider receives only the map area.
 - [P0] Show clear recovery actions for location denial, stale location, no nearby Drivers, address lookup failure, and API interruption.
 
 ### Sub-journey: Post, message, and negotiate
 
 - [P0] A Rider can post origin, destination, requested time, trip details, and suggested price. Address fields resolve real-world locations via an address API and require confirmation before posting.
 - [P0] A Rider can open a Driver message thread from a post. Messages can also start outside a post; users may link a post inside a thread.
-- [P0] The Rider composer uses a paper-airplane Send icon and a separate soft/darker-green offer control represented by a dollar sign and right arrow. A red X indicates Cancel Request. Every symbol control has hover/focus help identifying the action.
+- [P0] A conversation shows a status card, the latest offer as one card with **Accept** and **Counteroffer**, chat bubbles, and one composer with a Send control; Cancel and acceptance confirm in the page. Price labels read **Estimated price**. Every symbol control has hover/focus help identifying the action. (The earlier paper-airplane and dollar-sign control design is superseded by the approved Messages mockup, 2026-12-07.)
 - [P0] Either party can send, counter, or accept the current incoming offer in chat. Acceptance locks the price and ends counteroffers. Show **Offer accepted**. The Rider selects or sets up payment, reviews fare, pickup, destination and time, then chooses **Confirm ride**. Show **Ride confirmed** and, when the Driver is en route, **Your driver is on the way**.
 - [P0] In this planning context, Offer, Negotiation, and Price are equivalent; Acceptance, Agreement, and Contract are equivalent. Use consistent product labels.
 - [P0] Before agreement, Rider can use Change Location to edit departure, arrival, and time. After acceptance, pre-ride terms are locked while Driver is en route. During an in-progress ride, changes require mutual agreement and a new route version.
 - [P0] Messages support standard emoji reactions and an expanded picker for custom options. Messages has a top-level plus action for opening an offer side thread using the same agreement interaction.
-- [P1] Preserve bottom navigation; put About inside Settings.
+- [P1] Preserve bottom navigation. Every page has one pinned Seatbelt banner (logo, SEATBELT, bell and settings gear at the same elevation) and one back-arrow rule: on wide screens 1.5rem from the brand, on phones under the banner; no back arrow on Landing and the five tab pages. About sits in Settings › Seatbelt in the app and in the website header and footer.
 
 ### Sub-journey: Personal Driver standing agreements
 
@@ -267,6 +268,8 @@ All cancellation fees, when applicable, are charged to the Rider. Drivers never 
 - [P0] Show fees and possible refund consequences before confirming an action that can trigger them.
 - [P0] Symbol controls provide hover and keyboard-focus labels.
 - [P0] Do not expose diagnosis/sensitive accommodation details when an operational instruction is sufficient.
+- [P0] Notifications use per-channel switches (In-app, Push, Email, Text) that save on tap and cover both Rider and Driver messages; channels without an approved provider show as not set up. Newsletter, product updates and promotions sit on a separate opt-in page; account, security and ride-safety notices are always sent.
+- [P0] Voice and audio controls are switches under Settings › Accessibility, never on-screen buttons, except for Drivers during an in-progress ride, who keep voice controls and cannot type.
 
 ## Whole-site mockup requirements
 
@@ -274,10 +277,13 @@ All cancellation fees, when applicable, are charged to the Rider. Drivers never 
 - [P0] Compare measured feet or meters against the inclusive pickup boundary. Truncate miles or kilometers downward for display. If Driver arrival is verified and the Rider's position is uncertain, apply the lower fee for the actual cancellation initiator. See the [Auditor guide](roles/REFUND-AUDITOR.md#pickup-boundary-and-uncertain-location).
 - [P0] Retain private account controls, freeze and deletion requests, separate identity and Driver eligibility, renewal guidance, and AAL2-protected Admin review with an audit trail from the [original PRD](PRD.md).
 - [P0] Include keyboard access and loading, missing ID, no results, access denied, could not load, and temporarily unavailable states. Preserve valid inputs and provide safe recovery.
+- [P0] Every list option and entry is one whole tappable row with no inner Open buttons. Choices inside a form use dropdowns (for example, the New request form).
+- [P0] Sign-in lives on Landing under **Get started | How it works**; Sign up and Forgot password are tabs of one account page, with a forgotten-email contingency. About is a hub (Mission, founder and vision; How it works; Who it's for; Metrics). **Help and legal** gathers the guides, official resources, Contact, Terms and Privacy. In the app, Contact sits under Settings › Help and Careers, Partners and Affiliates under Settings › Seatbelt.
+- [P0] The ride fare split depends on the Driver's plan: Bronze 90% Driver / 10% Seatbelt, Silver 92.5% / 7.5%, Gold 95% / 5%. Rates apply to settled fares, lock at ride confirmation, and take 0% commission on Driver cancellation compensation. Plans display lowest to highest in three columns.
 
 | Screen group | Mockup coverage |
 | --- | --- |
-| Landing, account and Settings | Join, sign in, recovery, profile, Rider/Driver switch, Driver limited setup, privacy and notifications |
+| Landing, account and Settings | Landing sign-in, Sign up and Forgot password, About hub, Help and legal, profile with Rider/Driver switch, membership crest, Driver limited setup, privacy, notifications and Accessibility |
 | Feed and Nearby | Both role views, Driver map and list, Rider proximity, selected route and ETA, manual pickup |
 | Post and Messages | Address and time selection, direct and ride threads, reactions, offers, counters and Rider confirmation |
 | Ride and history | Scheduled and Personal Driver requests, pickup timer, start, route change, cancellation, drop-off confirmation, Ride Order and reviews |
@@ -287,7 +293,7 @@ All cancellation fees, when applicable, are charged to the Rider. Drivers never 
 
 ### Map readiness
 
-Mapbox returned HTTP 200 for sample NYC and Long Island static maps and a sample route between them. Use fictional Driver and Rider positions in the mockup. Verify live markers, stop-sharing behavior, permission recovery, route and ETA rendering, and manual pickup in the build. The [current Nearby implementation](../src/app/nearby/page.tsx) renders a static map of an approximate area.
+Mapbox returned HTTP 200 for sample NYC and Long Island static maps and a sample route between them. Use fictional Driver and Rider positions in the mockup. Verify live markers, stop-sharing behavior, permission recovery, route and ETA rendering, and manual pickup in the build. The [current Nearby implementation](../src/app/nearby/page.tsx) shows an opt-in static map that each search refreshes, with Driver markers drawn on the device; precise Driver positions require migration `20261207120000_nearby_precise_driver_location.sql`.
 
 Proposed styling: dark blue distance labels, dashed blue estimated route, solid deep teal confirmed ride route. Use labels and line styles alongside color. Confirm the scheduled pickup trigger and cutoff for live Rider sharing. A future Gold booking must keep the current ride private from the next Driver.
 
@@ -311,6 +317,7 @@ Proposed styling: dark blue distance labels, dashed blue estimated route, solid 
 - System recovery uses 30 seconds, three requests/attempts, and then recovery/system-failure state.
 - Accommodation status is operational and user-selected, not diagnostic.
 - Keep Ride Credit, Wallet Balance, and Driver Earnings distinct. Wallet and payout mechanics remain subject to provider and accounting design.
+- Product UI decisions approved 2026-12-07 (whole-row lists, the Seatbelt banner and back-arrow rule, sign-in on Landing, Rider-first sign-up, Profile-only session switch, Nearby precision, the support request form, and the fare split by plan) are recorded in the [decision log](DECISIONS-AND-FOLLOW-UP.md) and reflected in the journeys above.
 
 ## 4b. Conflicts reserved for later document-by-document review
 

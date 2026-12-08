@@ -1,5 +1,7 @@
 # Full Platform Builder Handoff
 
+> **Superseded in part (2026-12-07):** the UI/UX build on `feature/ui-ux-build` changed Settings paths, merged Travel History into Ride history, replaced role-aware notification preferences with per-channel switches, moved sign-in to Landing with a Rider-first sign-up, and made Nearby precise for sharing Drivers. See `PROJECT-HANDOFF.md` (2026-12-07) and the decision log for the current state.
+
 Updated: 2026-10-12. Branch: `feature/full-platform-completion`.
 
 The approved implementation is integrated locally. This is an implementation

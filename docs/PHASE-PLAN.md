@@ -1,5 +1,7 @@
 # Admin Security and Driver Eligibility Phases
 
+> **Superseded in part (2026-12-07):** the UI/UX build on `feature/ui-ux-build` changed Settings paths, merged Travel History into Ride history, replaced role-aware notification preferences with per-channel switches, moved sign-in to Landing with a Rider-first sign-up, and made Nearby precise for sharing Drivers. See `PROJECT-HANDOFF.md` (2026-12-07) and the decision log for the current state.
+
 ## Phase 1 — Admin Security Baseline and Authority
 
 Status: Complete — administrator acceptance verified

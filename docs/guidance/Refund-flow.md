@@ -1,12 +1,12 @@
 # Request a ride refund
 
-If you were charged for a ride or cancellation and want Seatbelt to review it, open **Profile → Settings → Support** and submit a request. Include the ride reference, the charge you want reviewed, what happened, and any relevant times or messages. For a pickup delay, include the original ETA if you have it.
+If you were charged for a ride or cancellation and want Seatbelt to review it, open **Settings → Support → New request**, choose Order issue, then Refund and a reason, or tap **Request a refund** on the ride in Ride history to open the form with the order filled in. Subject and Details are required; Details starts with a standard message you can accept or edit. Include the ride reference, the charge you want reviewed, what happened, and any relevant times or messages. For a pickup delay, include the original ETA if you have it.
 
 Share only information relevant to your request. Keep your password and full card details private.
 
 For a concern about conduct, safety, vehicle condition, or accommodations, see [Contact Seatbelt Support](Contact-support.md). Seatbelt reviews the concern separately from whether the ride or charge qualifies for a refund.
 
-Submit one refund request per Ride Order. If you contact Seatbelt again about the same order, refer to the existing request. An email about the same order does not create a second refund. Wait for the decision, then use the appeal option if it applies.
+Submit one refund request per Ride Order. If you contact Seatbelt again about the same order, mention the existing ticket number; the form links to an open refund request for the same order instead of creating a second one, and you can follow it under **Settings → Support → Tickets**. An email about the same order does not create a second refund. Wait for the decision, then send an **Account, eligibility or refund appeal** request if it applies.
 
 Your refund request is your first formal challenge to the charge. You have **72 hours** to file once your Ride Order number is attached and the ride shows its recorded outcome, such as completed, cancelled, or under review after the ride ends. Include the Order number so Seatbelt can find the correct record.
 
@@ -24,7 +24,7 @@ If you pay for a ride with both a card and Ride Credit, Seatbelt returns the car
 
 ## If you don't recognize a charge
 
-Choose **I don't recognize this charge** in Support. You can report it without a Ride Order number. Include the amount, date, and payment reference if you have it. If Seatbelt can't match the payment and you suspect unauthorized use, contact your card issuer.
+In **Settings → Support → New request**, choose Order issue, then Refund, and the reason **I don't recognize this charge**. You can report it without an Order #. Include the amount, date, and payment reference if you have it. If Seatbelt can't match the payment and you suspect unauthorized use, contact your card issuer.
 
 ## If a device or service issue affected your ride
 
