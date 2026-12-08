@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import AccountPage, { Feedback } from '@/components/AccountPage'
+import AccountPage, { Feedback, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import { apiRequest } from '@/lib/apiClient'
 import { requestError, ResourceState } from '../_components'
 import { billingDate, BillingLoading, useBilling, useHostedBilling } from '../payment/_billing'
+import { PlanCard, plans } from './_plans'
 
 export default function SubscriptionSettings() {
   const { data, loading, error, refresh } = useBilling()
@@ -28,46 +28,48 @@ export default function SubscriptionSettings() {
     finally { setBusy(false) }
   }
   const disabled = busy || hosted.busy || loading
-  return <AccountPage title="Subscription">
+  return <AccountPage title="Subscription & billing">
     {loading && <BillingLoading />}
     <ResourceState loading={false} error={error} retry={refresh}>
       {data && <>
-        <section className="panel">
-          <h2>Current subscription</h2>
-          {!data.configured ? <p className="status-note">Subscriptions are not configured yet. No paid plan can be started here.</p> : <>
-            <p className="status-note">{data.mode === 'test' ? 'Test billing — no live subscription charges.' : 'Live billing — subscriptions renew with real charges.'}</p>
-            <p><strong>{data.tier || 'No configured tier'}</strong> · Provider status: {data.status.replaceAll('_', ' ')}</p>
-            {data.startedAt && <p>Started: {billingDate(data.startedAt)}</p>}
-            {hasSubscription && <p>{data.cancelAtPeriodEnd ? 'Scheduled end' : 'Current billing period ends'}: {billingDate(data.renewalAt)}</p>}
-            {data.collectionPaused && <p className="status-note">Collection is paused. {data.frozenUntil ? `Scheduled to resume ${billingDate(data.frozenUntil)}.` : data.accountState === 'frozen' ? `Your account freeze is scheduled through ${billingDate(data.accountFrozenUntil)}. Collection resumes only after account reactivation succeeds.` : 'No automatic billing resume date is set.'}</p>}
-            {data.cancelAtPeriodEnd && <p>Renewal is canceled at the end of this billing period.</p>}
-            {hasSubscription && <>
-              <button className="secondary-button" disabled={disabled || !data.portalConfigured} onClick={() => void hosted.open('/api/billing/portal')}>Open Stripe billing portal</button>
-              {!data.portalConfigured && <p className="muted">The billing portal is not configured yet.</p>}
-              {data.accountState !== 'active' && <p><Link href="/profile/settings/account">Reactivate your account</Link> before changing collection.</p>}
-              {['active', 'trialing'].includes(data.status) && !data.cancelAtPeriodEnd && <>
-                {data.collectionPaused ? <button className="primary-button" disabled={disabled || data.accountState !== 'active'} onClick={() => void change('resume')}>Resume collection</button> : <>
-                  <div className="form-field"><label htmlFor="freeze-months">Pause collection for</label><select id="freeze-months" value={months} disabled={disabled} onChange={event => setMonths(Number(event.target.value))}>{[1,2,3,4,5,6].map(value => <option key={value} value={value}>{value} {value === 1 ? 'month' : 'months'}</option>)}</select></div>
-                  <p className="muted">New invoices during this pause are voided. Collection resumes automatically on the selected date, using the existing billing schedule. Outstanding invoices must be resolved first.</p>
-                  <button className="secondary-button" disabled={disabled || data.accountState !== 'active'} onClick={() => void change('freeze')}>Pause subscription collection</button>
-                </>}
-              </>}
-              {!data.cancelAtPeriodEnd && (confirmCancel ? <div className="status-note"><p>Cancel renewal at the end of this billing period? This does not refund prior payments.</p><button className="danger-button" disabled={disabled} onClick={() => void change('cancel')}>Confirm cancellation</button><button className="secondary-button" disabled={disabled} onClick={() => setConfirmCancel(false)}>Keep subscription</button></div> : <button className="danger-button" disabled={disabled} onClick={() => setConfirmCancel(true)}>Cancel renewal</button>)}
+        {!data.configured ? <p className="status-note">Subscriptions are not configured yet. No paid plan can be started here.</p> : <>
+          <p className="status-note">{data.mode === 'test' ? 'Test billing — no live subscription charges.' : 'Live billing — subscriptions renew with real charges.'}</p>
+          <SettingsGroup title="Current plan">
+            <SettingsInfo title={data.tier || 'No plan'} description={hasSubscription ? `${data.cancelAtPeriodEnd ? 'Ends' : 'Renews'} ${billingDate(data.renewalAt)}${data.startedAt ? ` · Started ${billingDate(data.startedAt)}` : ''}` : undefined} value={data.status.replaceAll('_', ' ')} />
+            {hasSubscription && <SettingsAction title="Billing portal" description={data.portalConfigured ? 'Invoices and payment method' : 'Not configured yet'} external disabled={disabled || !data.portalConfigured} onClick={() => void hosted.open('/api/billing/portal')} />}
+          </SettingsGroup>
+          {data.collectionPaused && <p className="status-note">Collection is paused. {data.frozenUntil ? `Scheduled to resume ${billingDate(data.frozenUntil)}.` : data.accountState === 'frozen' ? `Your account freeze is scheduled through ${billingDate(data.accountFrozenUntil)}. Collection resumes only after account reactivation succeeds.` : 'No automatic billing resume date is set.'}</p>}
+          {hasSubscription && data.accountState !== 'active' && <SettingsGroup><SettingsLink href="/profile/settings/account" title="Reactivate your account" description="Required before changing collection" /></SettingsGroup>}
+          {hasSubscription && ['active', 'trialing'].includes(data.status) && !data.cancelAtPeriodEnd && <SettingsGroup title="Pause">
+            {data.collectionPaused ? <SettingsAction title="Resume collection" disabled={disabled || data.accountState !== 'active'} onClick={() => void change('resume')} /> : <>
+              <div className="settings-link info"><label className="settings-row-text" htmlFor="freeze-months"><strong>Pause collection for</strong><small>New invoices during the pause are voided. Outstanding invoices must be resolved first.</small></label><select id="freeze-months" value={months} disabled={disabled} style={{ width: 'auto' }} onChange={event => setMonths(Number(event.target.value))}>{[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value} {value === 1 ? 'month' : 'months'}</option>)}</select></div>
+              <SettingsAction title={`Pause for ${months} ${months === 1 ? 'month' : 'months'}`} disabled={disabled || data.accountState !== 'active'} onClick={() => void change('freeze')} />
             </>}
-          </>}
-        </section>
-        {data.configured && !hasSubscription && <section className="panel">
-          <h2>Choose a subscription</h2>
-          <p>Stripe checkout shows the final recurring price and terms before you subscribe.</p>
-          {!data.prices.length && <p className="status-note">No subscription tiers are configured yet.</p>}
-          {data.prices.map(price => <div className="panel" key={price.tier}><h3>{price.tier}</h3><p>{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price.amountCents / 100)} every {price.intervalCount} {price.interval}{price.intervalCount > 1 ? 's' : ''}</p><button className="primary-button" disabled={disabled || data.accountState !== 'active'} onClick={() => void hosted.open('/api/billing/checkout', { tier: price.tier })}>Continue with {price.tier}</button></div>)}
-          {data.accountState !== 'active' && <p>Reactivate your account before starting a subscription.</p>}
-        </section>}
+          </SettingsGroup>}
+          {hasSubscription && !data.cancelAtPeriodEnd && <SettingsGroup>
+            {confirmCancel ? <>
+              <SettingsInfo title="Cancel renewal at the end of this billing period?" description="This does not refund prior payments." />
+              <SettingsAction title="Confirm cancellation" danger disabled={disabled} onClick={() => void change('cancel')} />
+              <SettingsAction title="Keep subscription" disabled={disabled} onClick={() => setConfirmCancel(false)} />
+            </> : <SettingsAction title="Cancel renewal" description={`Your plan stays active until ${billingDate(data.renewalAt)}`} danger disabled={disabled} onClick={() => setConfirmCancel(true)} />}
+          </SettingsGroup>}
+        </>}
+        <h2 className="settings-group-title">Plans</h2>
+        <div className="plan-list">{plans.map(plan => {
+          const current = hasSubscription ? data.tier?.toUpperCase() === plan.tier : plan.tier === 'BRONZE'
+          const price = data.prices.find(item => item.tier.toUpperCase() === plan.tier)
+          const canChoose = data.configured && !hasSubscription && Boolean(price) && data.accountState === 'active'
+          const action = current ? null : plan.tier === 'BRONZE' ? <p className="muted">Included when no paid plan is active.</p>
+            : <button type="button" className={plan.tier === 'GOLD' ? 'primary-button' : 'secondary-button'} disabled={!canChoose || disabled} onClick={() => price && void hosted.open('/api/billing/checkout', { tier: price.tier })}>{canChoose ? `Choose ${plan.tier[0]}${plan.tier.slice(1).toLowerCase()}` : 'Not available yet'}</button>
+          return <PlanCard key={plan.tier} plan={plan} current={current} action={action} />
+        })}</div>
+        <p className="settings-hint" style={{ marginTop: -8 }}>Draft plan details. Stripe checkout shows the final recurring price and terms before you subscribe.{data.accountState !== 'active' ? ' Reactivate your account before starting a subscription.' : ''}</p>
         <Feedback error={actionError || hosted.error} success={message} />
         {(busy || hosted.busy) && <BillingLoading />}
-        <button className="secondary-button" disabled={disabled} onClick={() => void refresh()}>Refresh provider status</button>
-        <p className="muted">A checkout return is not proof of payment. The status above comes from Stripe.</p>
-        <p><Link href="/profile/settings/payment">Payment methods and Driver payouts</Link></p>
+        <SettingsGroup>
+          <SettingsAction title="Refresh provider status" description="A checkout return is not proof of payment" disabled={disabled} onClick={() => void refresh()} />
+          <SettingsLink href="/profile/settings/payment" title="Payment methods and Driver payouts" />
+        </SettingsGroup>
       </>}
     </ResourceState>
   </AccountPage>

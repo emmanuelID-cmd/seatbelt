@@ -1,3 +1,6 @@
-'use client'
-import { History } from '../ride-history/_history'
-export default function TravelHistoryPage() { return <History travel /> }
+import { redirect } from 'next/navigation'
+
+// Travel history is part of the combined Ride history.
+export default function TravelHistoryPage() {
+  redirect('/profile/settings/ride-history')
+}

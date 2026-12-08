@@ -1,32 +1,40 @@
 'use client'
 
-import AccountPage, { SettingsLink } from '@/components/AccountPage'
+import AccountPage, { SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import { DocumentNotices, ResourceState, useAccount } from '../../_components'
+
+const statusText = (value: string | null | undefined, empty = 'Not started') => value ? value.replaceAll('_', ' ') : empty
 
 export default function IdentificationPage() {
   const account = useAccount()
   const data = account.data
-  return <AccountPage title="Identity verification" back="/profile/settings/account">
+  return <AccountPage title="Identification" back="/profile/settings/account">
     <ResourceState loading={account.loading} error={account.error} retry={account.refresh}>
       {data && <>
         <DocumentNotices account={data} />
-        <section className="panel"><h2>Identity verification</h2><p>Status: {(data.identity?.status || 'not_started').replaceAll('_', ' ')}</p>
-          {data.identity?.verified_at && <p>Verified {new Date(data.identity.verified_at).toLocaleDateString()}.</p>}
-          <p>Riders and Drivers use Stripe-hosted verification. Available government ID documents can include a Driver License, state ID card, or passport. Seatbelt stores the verification status, not the document image or ID number.</p>
-          <SettingsLink href="/verify-identity" title="Verify or review identity" />
-        </section>
-        {data.profile.is_driver && <section className="panel"><h2>Driver License and eligibility</h2><p>Driver License check: {(data.driverLicense?.status || 'not_started').replaceAll('_', ' ')}</p>
-          <p>License expiration: {data.driverLicense?.license_expires_on || 'Unavailable until Stripe result access is configured.'}</p>
-          <SettingsLink href="/verify-identity?purpose=driver_license" title="Verify Driver License" />
-          <p>Additional U.S. ID-number check: {(data.driverIdentityCheck?.status || 'not_started').replaceAll('_', ' ')}</p>
-          <SettingsLink href="/verify-identity?context=driver-eligibility" title="Start or review Driver Eligibility identity check" />
-          <p>Overall eligibility: {(data.eligibility?.overall_status || 'not_started').replaceAll('_', ' ')}</p>
-          <dl className="data-list"><dt>Registration review</dt><dd>{data.eligibility?.registration_status?.replaceAll('_', ' ') || 'Not submitted'}</dd><dt>Registration expiration</dt><dd>{data.eligibility?.registration_expires_on || 'Not recorded'}</dd><dt>Insurance review</dt><dd>{data.eligibility?.insurance_status?.replaceAll('_', ' ') || 'Not submitted'}</dd><dt>Insurance expiration</dt><dd>{data.eligibility?.insurance_expires_on || 'Not recorded'}</dd></dl>
-          <p>Manage vehicle documents in Driver Eligibility. This page reuses that record and does not collect duplicate documents. Any SSN is entered only in Stripe&apos;s secure flow.</p><SettingsLink href="/driver-eligibility" title="Manage Driver Eligibility" />
-          <p><a href="https://www.usa.gov/state-motor-vehicle-services" target="_blank" rel="noopener noreferrer">Official state motor vehicle services (opens a new tab)</a></p>
-        </section>}
-        <section className="panel"><h2>Additional checks</h2><p>Camera registration: not configured. An authenticated camera integration is planned; no camera has been verified by this page.</p><p>Background checks: not configured. A provider integration is required before background-check status can be displayed.</p></section>
-        <SettingsLink href="/profile/settings/support" title="Get help with verification" />
+        <SettingsGroup title="Identity verification">
+          <SettingsLink href="/verify-identity" title="Identity check" description={data.identity?.verified_at ? `Verified ${new Date(data.identity.verified_at).toLocaleDateString()}` : 'Verify or review your identity'} value={statusText(data.identity?.status)} />
+        </SettingsGroup>
+        <p className="settings-hint" style={{ marginTop: -12 }}>Riders and Drivers use Stripe-hosted verification with a Driver License, state ID card or passport. Seatbelt stores the status, not the document image or ID number.</p>
+        {data.profile.is_driver && <>
+          <SettingsGroup title="Driver License and vehicle">
+            <SettingsLink href="/verify-identity?purpose=driver_license" title="Driver License" description={`Expires ${data.driverLicense?.license_expires_on || 'unavailable until Stripe results are configured'}`} value={statusText(data.driverLicense?.status)} />
+            <SettingsLink href="/driver-eligibility" title="Vehicle registration" description={`Expires ${data.eligibility?.registration_expires_on || 'not recorded'}`} value={statusText(data.eligibility?.registration_status, 'Not submitted')} />
+            <SettingsLink href="/driver-eligibility" title="Vehicle insurance" description={`Expires ${data.eligibility?.insurance_expires_on || 'not recorded'}`} value={statusText(data.eligibility?.insurance_status, 'Not submitted')} />
+            <SettingsLink href="/verify-identity?context=driver-eligibility" title="Additional U.S. ID-number check" value={statusText(data.driverIdentityCheck?.status)} />
+            <SettingsInfo title="Overall eligibility" value={statusText(data.eligibility?.overall_status)} />
+            <SettingsLink href="/driver-eligibility" title="Manage Driver eligibility" description="Upload or renew vehicle documents" />
+            <SettingsLink href="https://www.usa.gov/state-motor-vehicle-services" title="State motor vehicle services" description="Official renewal information" external />
+          </SettingsGroup>
+          <p className="settings-hint" style={{ marginTop: -12 }}>Vehicle documents are managed in Driver eligibility; this page reuses that record. Any SSN is entered only in Stripe&apos;s secure flow.</p>
+        </>}
+        <SettingsGroup title="Additional checks">
+          <SettingsInfo title="Camera registration" value="Not configured" description="An authenticated camera integration is planned." />
+          <SettingsInfo title="Background check" value="Not configured" description="Requires a provider integration." />
+        </SettingsGroup>
+        <SettingsGroup>
+          <SettingsLink href="/profile/settings/support" title="Get help with verification" />
+        </SettingsGroup>
       </>}
     </ResourceState>
   </AccountPage>

@@ -12,13 +12,15 @@ export function requestError(error: unknown) {
   return error instanceof Error && !(error instanceof TypeError) ? error.message : 'This service is temporarily unavailable. Please try again.'
 }
 
-export function useResource<T>(path: string) {
+/** Loads a protected resource. Pass null to skip loading (for example, Driver history on a Rider-only account). */
+export function useResource<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const controller = useRef<AbortController | null>(null)
   const refresh = useCallback(async () => {
     controller.current?.abort()
+    if (!path) { setData(null); setLoading(false); setError(''); return null }
     const next = new AbortController()
     controller.current = next
     setLoading(true)

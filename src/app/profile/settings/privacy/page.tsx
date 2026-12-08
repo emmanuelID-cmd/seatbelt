@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import AccountPage, { Feedback, SettingsLink } from '@/components/AccountPage'
+import AccountPage, { Feedback, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink, SettingsToggle } from '@/components/AccountPage'
 import { apiRequest } from '@/lib/apiClient'
-import { ErrorSummary, FieldError, ResourceState, clearValidField, invalidProps, requestError, useAccount, type FieldErrors } from '../_components'
+import { ResourceState, requestError, useAccount } from '../_components'
 
 export default function PrivacyPage() {
   const account = useAccount()
-  const [confirmation, setConfirmation] = useState(''), [busy, setBusy] = useState(false)
-  const [error, setError] = useState(''), [success, setSuccess] = useState(''), [errors, setErrors] = useState<FieldErrors>({})
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(''), [success, setSuccess] = useState('')
+  // Sharing can be turned off here; turning it on happens on Nearby, where the device location is requested.
   async function stopSharing() {
     setBusy(true); setError(''); setSuccess('')
     try {
@@ -26,20 +27,20 @@ export default function PrivacyPage() {
       setSuccess('Your export is ready. Check your browser downloads.')
     } catch (cause) { setError(requestError(cause)) } finally { setBusy(false) }
   }
-  async function requestDeletion() {
-    setError(''); setSuccess('')
-    if (confirmation !== 'DELETE') { setErrors({ confirmation: 'Type DELETE exactly to confirm your request.' }); return }
-    setErrors({}); setBusy(true)
-    try {
-      const result = await apiRequest<{ message: string }>('/api/account', { method: 'POST', body: JSON.stringify({ action: 'request_deletion', confirmation }) })
-      setSuccess(result.message); setConfirmation(''); await account.refresh()
-    } catch (cause) { setError(requestError(cause)) } finally { setBusy(false) }
-  }
+  const sharing = Boolean(account.data?.preferences.location_sharing)
   return <AccountPage title="Privacy & data"><Feedback error={error} success={success} /><ResourceState loading={account.loading} error={account.error} retry={account.refresh}>{account.data && <>
-    <section className="panel"><h2>Location sharing</h2><p>Sharing preference: {account.data.preferences.location_sharing ? 'enabled' : 'off'}. A preference alone does not mean your device is currently sending a location.</p><button className="secondary-button" disabled={busy} onClick={() => void stopSharing()}>Stop location sharing</button><SettingsLink href="/nearby" title="Manage location on Nearby" /></section>
-    <section className="panel"><h2>Download account data</h2><p>Download account details, preferences, and up to 1,000 recent rides and support requests as JSON. This file contains personal information. Request older records or other categories through privacy support.</p><button className="primary-button" disabled={busy} onClick={() => void download()}>{busy ? 'Processing…' : 'Download account export'}</button></section>
-    <form className="panel" noValidate onSubmit={event => { event.preventDefault(); void requestDeletion() }}><ErrorSummary errors={errors} /><h2>Request account deletion</h2><p>A deletion request stops location sharing and awaits review and required retention checks. It does not immediately erase your data or cancel billing. Manage your subscription separately before requesting deletion.</p><SettingsLink href="/profile/settings/subscription" title="Manage subscription" />
-      {account.data.preferences.account_state === 'deletion_requested' ? <p role="status">Your deletion request is recorded. Contact privacy support to check its progress.</p> : <><label className="form-field" htmlFor="confirmation">Type DELETE to confirm<input id="confirmation" value={confirmation} autoComplete="off" disabled={busy} {...invalidProps('confirmation', errors)} onChange={event => { setConfirmation(event.target.value); clearValidField(setErrors, 'confirmation', event.target.value === 'DELETE') }} /></label><FieldError id="confirmation" errors={errors} /><button className="secondary-button" disabled={busy}>{busy ? 'Processing…' : 'Request deletion'}</button></>}
-    </form>
-  </>}</ResourceState><SettingsLink href="/profile/settings/data-usage" title="How Seatbelt uses data" /><SettingsLink href="/profile/settings/support" title="Contact privacy support" /></AccountPage>
+    <SettingsGroup title="Location sharing">
+      {sharing ? <SettingsToggle id="location-sharing" title="Share location while using Seatbelt" description="Used for pickup and nearby Drivers. Turn off to stop sharing now." checked disabled={busy} onChange={value => { if (!value) void stopSharing() }} />
+        : <SettingsLink href="/nearby" title="Share location while using Seatbelt" description="Off. Turn it on from Nearby, where your device asks for permission." value="Off" />}
+    </SettingsGroup>
+    <p className="settings-hint" style={{ marginTop: -12 }}>A sharing preference alone does not mean your device is currently sending a location.</p>
+    <SettingsGroup title="Your data">
+      <SettingsAction title={busy ? 'Processing…' : 'Download account data'} description="Account details, preferences, and up to 1,000 recent rides and support requests as a JSON file" disabled={busy} onClick={() => void download()} />
+      <SettingsLink href="/profile/settings/data-usage" title="How Seatbelt uses data" />
+      <SettingsLink href="/profile/settings/support/new/privacy" title="Contact privacy support" description="Older records or other categories" />
+    </SettingsGroup>
+    <SettingsGroup>
+      {account.data.preferences.account_state === 'deletion_requested' ? <SettingsInfo title="Deletion requested" description="Your request is recorded. Contact privacy support to check its progress." /> : <SettingsLink href="/profile/settings/privacy/delete" title="Request account deletion" danger />}
+    </SettingsGroup>
+  </>}</ResourceState></AccountPage>
 }

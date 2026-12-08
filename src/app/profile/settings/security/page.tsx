@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import AccountPage, { Feedback, SettingsLink } from '@/components/AccountPage'
+import AccountPage, { Feedback, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import { supabase } from '@/lib/supabase'
 import { PASSWORD_ALLOWED_SYMBOLS, sanitizePassword, validatePassword } from '@/lib/inputValidation'
 import { ErrorSummary, FieldError, clearValidField, invalidProps, type FieldErrors } from '../_components'
@@ -39,7 +39,7 @@ export default function SecurityPage() {
       setSuccess('Your password has been changed.')
     } catch { setError('Password change is temporarily unavailable. Try again.') } finally { setBusy(false) }
   }
-  return <AccountPage title="Privacy & Security">
+  return <AccountPage title="Security">
     <form className="panel" noValidate onSubmit={event => { event.preventDefault(); void changePassword() }}>
       <ErrorSummary errors={errors} /><Feedback error={error} success={success} />
       <h2>Change password</h2>
@@ -53,8 +53,13 @@ export default function SecurityPage() {
       </fieldset>
       <button className="primary-button" disabled={busy}>{busy ? 'Processing…' : 'Change password'}</button>
     </form>
-    <section className="panel"><h2>Additional sign-in options</h2><p>Passkeys and SMS authentication are not available yet. They require configured services before they can be enabled.</p><p>Administrator authenticator enrollment is available through Administrator security for authorized accounts. Ordinary email codes do not replace administrator MFA.</p></section>
-    <SettingsLink href="/profile/settings/privacy" title="Privacy & data controls" />
-    <SettingsLink href="/profile/settings/support" title="Get help with account security" />
+    <SettingsGroup title="Additional sign-in options">
+      <SettingsInfo title="Passkeys" value="Not available yet" description="Requires a configured service" />
+      <SettingsInfo title="Text-message codes" value="Not available yet" description="Requires an approved text provider" />
+    </SettingsGroup>
+    <p className="settings-hint" style={{ marginTop: -12 }}>Administrator authenticator enrollment is in Administrator security for authorized accounts. Ordinary email codes do not replace administrator MFA.</p>
+    <SettingsGroup>
+      <SettingsLink href="/profile/settings/support" title="Get help with account security" />
+    </SettingsGroup>
   </AccountPage>
 }

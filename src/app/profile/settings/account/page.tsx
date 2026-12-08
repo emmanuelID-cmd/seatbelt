@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import AccountPage, { Feedback, SettingsLink } from '@/components/AccountPage'
+import AccountPage, { Feedback, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import type { AccountData, AccountDetails } from '@/lib/accountTypes'
 import { apiRequest } from '@/lib/apiClient'
 import { formatUsPhoneDisplay, formatUsPhoneInput } from '@/lib/phone'
-import { ErrorSummary, FieldError, ResourceState, SignOutButton, clearValidField, invalidProps, requestError, useAccount, type FieldErrors } from '../_components'
+import { ErrorSummary, FieldError, ResourceState, clearValidField, invalidProps, requestError, useAccount, type FieldErrors } from '../_components'
 
 type EditableDetails = Omit<AccountDetails, 'user_id' | 'avatar_path'>
 type DetailKey = keyof EditableDetails
@@ -24,8 +24,6 @@ const fields: { key: DetailKey; label: string; limit: number; required?: boolean
   { key: 'social_handle', label: 'Social handle', limit: 100 },
 ]
 const addressFieldKeys: DetailKey[] = ['address_line1', 'address_line2', 'city', 'region', 'postal_code', 'country']
-const personalFields = fields.filter(field => !addressFieldKeys.includes(field.key))
-const addressFields = fields.filter(field => addressFieldKeys.includes(field.key))
 
 function validateDetails(value: EditableDetails): FieldErrors {
   const errors: FieldErrors = {}
@@ -48,26 +46,39 @@ function validateDetails(value: EditableDetails): FieldErrors {
   return errors
 }
 
+
+const statusText = (value: string | null | undefined) => (value || 'not_started').replaceAll('_', ' ')
+const helpText: Partial<Record<DetailKey, string>> = {
+  legal_name: 'Up to four name parts and 32 characters.',
+  gender: 'Optional. Enter how you describe your gender; this stays private to your account.',
+  phone: 'Use a 10-digit U.S. number. We format it as (XXX)-XXX-XXXX.',
+  country: 'Use a two-letter country code, such as US.',
+}
+
 function AccountForm({ data, refresh }: { data: AccountData; refresh: () => Promise<AccountData | null> }) {
   const [details, setDetails] = useState<EditableDetails>(() => ({ legal_name: data.details.legal_name, address_line1: data.details.address_line1, address_line2: data.details.address_line2, city: data.details.city, region: data.details.region, postal_code: data.details.postal_code, country: data.details.country, date_of_birth: data.details.date_of_birth, phone: data.details.phone, social_handle: data.details.social_handle, gender: data.details.gender || '' }))
+  const [draft, setDraft] = useState<EditableDetails>(details)
+  const [editing, setEditing] = useState<DetailKey | 'address' | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [error, setError] = useState(''), [success, setSuccess] = useState('')
   const [busy, setBusy] = useState(false), [months, setMonths] = useState(1)
-  const [confirmFreeze, setConfirmFreeze] = useState(false), [saved, setSaved] = useState(false), [editing, setEditing] = useState(false)
-  const [addressOpen, setAddressOpen] = useState(false)
+  const [confirmFreeze, setConfirmFreeze] = useState(false), [saved, setSaved] = useState(false)
+  const editKeys: DetailKey[] = editing === 'address' ? addressFieldKeys : editing ? [editing] : []
+  const editFields = fields.filter(field => editKeys.includes(field.key))
+  function open(target: DetailKey | 'address') { setDraft(details); setErrors({}); setError(''); setSuccess(''); setSaved(false); setEditing(target) }
+  // Each row edits only its own detail; only those keys are sent.
   async function save() {
-    setError(''); setSuccess(''); setSaved(false)
-    const trimmed = Object.fromEntries(Object.entries(details).map(([key, value]) => [key, value.trim()])) as EditableDetails
-    const next = validateDetails(trimmed); setErrors(next)
-    if (Object.keys(next).length) {
-      if (Object.keys(next).some(key => addressFieldKeys.includes(key as DetailKey))) setAddressOpen(true)
-      return
-    }
+    setError(''); setSuccess('')
+    const trimmed = Object.fromEntries(Object.entries(draft).map(([key, value]) => [key, value.trim()])) as EditableDetails
+    const all = validateDetails(trimmed)
+    const next = Object.fromEntries(Object.entries(all).filter(([key]) => editKeys.includes(key as DetailKey)))
+    setErrors(next)
+    if (Object.keys(next).length) return
     setBusy(true)
     try {
-      const submittedDetails = addressOpen ? trimmed : Object.fromEntries(Object.entries(trimmed).filter(([key]) => !addressFieldKeys.includes(key as DetailKey)))
-      await apiRequest('/api/account', { method: 'PATCH', body: JSON.stringify({ details: submittedDetails }) })
-      setDetails(trimmed); setAddressOpen(false); setEditing(false); setSuccess('Your account details are saved.'); setSaved(true)
+      const submitted = Object.fromEntries(editKeys.map(key => [key, trimmed[key]])) as Partial<EditableDetails>
+      await apiRequest('/api/account', { method: 'PATCH', body: JSON.stringify({ details: submitted }) })
+      setDetails({ ...details, ...submitted }); setEditing(null); setSuccess('Saved.'); setSaved(true)
     } catch (cause) { setError(requestError(cause)) } finally { setBusy(false) }
   }
   async function changeStatus(action: 'freeze' | 'resume') {
@@ -78,88 +89,67 @@ function AccountForm({ data, refresh }: { data: AccountData; refresh: () => Prom
       await refresh()
     } catch (cause) { setError(requestError(cause)) } finally { setBusy(false) }
   }
-  const savedPhone = formatUsPhoneDisplay(details.phone)
-  const addressSaved = Boolean(details.address_line1)
   const addressSummary = [details.address_line1, details.address_line2, [details.city, details.region, details.postal_code].filter(Boolean).join(' '), details.country].filter(Boolean).join(', ')
-  const visibleDetails = [
-    data.email && { label: 'Email', value: data.email },
-    details.legal_name && { label: 'Legal name', value: details.legal_name },
-    details.date_of_birth && { label: 'Date of birth', value: details.date_of_birth },
-    details.gender && { label: '⚧', value: details.gender, accessibleLabel: 'Gender' },
-    savedPhone && { label: 'Phone', value: savedPhone },
-    details.social_handle && { label: 'Social handle', value: details.social_handle },
-    addressSaved && { label: 'Address', value: addressSummary },
-  ].filter((item): item is { label: string; value: string; accessibleLabel?: string } => Boolean(item))
+  const rows: { key: DetailKey | 'address'; title: string; value: string }[] = [
+    { key: 'legal_name', title: 'Legal name', value: details.legal_name },
+    { key: 'date_of_birth', title: 'Date of birth', value: details.date_of_birth },
+    { key: 'gender', title: 'Gender', value: details.gender },
+    { key: 'phone', title: 'Phone', value: formatUsPhoneDisplay(details.phone) },
+    { key: 'address', title: 'Address', value: addressSummary },
+    { key: 'social_handle', title: 'Social handle', value: details.social_handle },
+  ]
+  const editingTitle = editing === 'address' ? 'Address' : rows.find(row => row.key === editing)?.title
+  const state = data.preferences.account_state
   return <>
-    <section className="panel" aria-labelledby="account-personal-details-heading">
-      <h2 id="account-personal-details-heading">Personal details</h2>
-      {!editing && <Feedback error={error} success={success} />}
-      {visibleDetails.length ? <dl className="personal-info-grid">{visibleDetails.map(item => <div className="personal-info-card" key={item.accessibleLabel || item.label}><dt>{item.accessibleLabel ? <span role="img" aria-label={item.accessibleLabel}>{item.label}</span> : item.label}</dt><dd>{item.value}</dd></div>)}</dl> : <p className="muted">No personal details have been added yet.</p>}
-      <button type="button" className="secondary-button" aria-expanded={editing} aria-controls="account-details-editor" onClick={() => setEditing(open => !open)}>{editing ? 'Close editor' : visibleDetails.length ? 'Edit personal details' : 'Add personal details'}</button>
-    </section>
-    {editing && <form id="account-details-editor" className="panel" noValidate onSubmit={event => { event.preventDefault(); void save() }}>
-      <ErrorSummary errors={errors} /><Feedback error={error} success={success} />
-      <h2>Edit personal details</h2><p className="muted">Your sign-in email is {data.email}. Address details stay closed until you choose Change Address.</p>
+    {!editing && <Feedback error={error} success={success} />}
+    {saved && !data.details.legal_name && <p><Link className="primary-button" href="/profile/settings">Continue — choose your session mode</Link></p>}
+    <SettingsGroup title="Personal details">
+      <SettingsInfo title="Email" description="Your sign-in email" value={data.email} />
+      {rows.map(row => <SettingsAction key={row.key} title={row.title} value={row.value || 'Add'} disabled={busy} onClick={() => open(row.key)} />)}
+    </SettingsGroup>
+    {editing && <form className="panel" noValidate aria-label={`Edit ${editingTitle}`} onSubmit={event => { event.preventDefault(); void save() }}>
+      <ErrorSummary errors={errors} /><Feedback error={error} />
+      <h2>{editingTitle}</h2>
       <fieldset disabled={busy} style={{ border: 0, padding: 0 }}><legend className="muted">Required fields are marked *</legend>
-        {personalFields.map(field => <div key={field.key}>
-          <label className="form-field" htmlFor={field.key}>{field.label}{field.required || (field.key === 'region' && details.country === 'US') ? ' *' : ''}
-            <input id={field.key} type={field.type || 'text'} value={details[field.key]} maxLength={field.limit} autoComplete={field.autoComplete} required={field.required || (field.key === 'region' && details.country === 'US')} {...invalidProps(field.key, errors)} onChange={event => {
-              const value = field.key === 'country' ? event.target.value.toUpperCase() : field.key === 'phone' ? formatUsPhoneInput(event.target.value) : event.target.value
-              const next = { ...details, [field.key]: value }; setDetails(next); setSuccess(''); setSaved(false)
-              clearValidField(setErrors, field.key, !validateDetails(next)[field.key])
-            }} />
-          </label>
-          {field.key === 'country' && <p className="muted">Use a two-letter country code, such as US.</p>}
-          {field.key === 'legal_name' && <p className="muted">Up to four name parts and 32 characters.</p>}
-          {field.key === 'gender' && <p className="muted">Optional. Enter how you describe your gender; this stays private to your account.</p>}
-          {field.key === 'phone' && <p className="muted">Use a 10-digit U.S. number. We format it as (XXX)-XXX-XXXX.</p>}
-          <FieldError id={field.key} errors={errors} />
-        </div>)}
-      </fieldset>
-      <section className="address-edit-section" aria-labelledby="account-address-heading">
-        <div className="address-edit-heading"><div><h3 id="account-address-heading">Address</h3><p className="muted">{details.address_line1 ? 'An address is saved privately on your account.' : 'No address is saved yet.'}</p></div>
-          <button type="button" className="secondary-button" aria-expanded={addressOpen} aria-controls="account-address-fields" onClick={() => setAddressOpen(open => !open)}>{addressOpen ? 'Hide Address' : 'Change Address'}</button>
-        </div>
-        <div id="account-address-fields" hidden={!addressOpen}>
-        <fieldset disabled={busy} style={{ border: 0, padding: 0 }}><legend className="muted">Address details</legend>
-          {addressFields.map(field => <div key={field.key}>
-            <label className="form-field" htmlFor={field.key}>{field.label}{field.required || (field.key === 'region' && details.country === 'US') ? ' *' : ''}
-              <input id={field.key} type={field.type || 'text'} value={details[field.key]} maxLength={field.limit} autoComplete={field.autoComplete} required={field.required || (field.key === 'region' && details.country === 'US')} {...invalidProps(field.key, errors)} onChange={event => {
-                const value = field.key === 'country' ? event.target.value.toUpperCase() : event.target.value
-                const next = { ...details, [field.key]: value }; setDetails(next); setSuccess(''); setSaved(false)
+        {editFields.map((field, index) => {
+          const required = field.required || (field.key === 'region' && draft.country === 'US')
+          return <div key={field.key}>
+            <label className="form-field" htmlFor={field.key}>{field.label}{required ? ' *' : ''}
+              <input id={field.key} type={field.type || 'text'} value={draft[field.key]} maxLength={field.limit} autoComplete={field.autoComplete} required={required} autoFocus={index === 0} {...invalidProps(field.key, errors)} onChange={event => {
+                const value = field.key === 'country' ? event.target.value.toUpperCase() : field.key === 'phone' ? formatUsPhoneInput(event.target.value) : event.target.value
+                const next = { ...draft, [field.key]: value }; setDraft(next)
                 clearValidField(setErrors, field.key, !validateDetails(next)[field.key])
               }} />
             </label>
-            {field.key === 'country' && <p className="muted">Use a two-letter country code, such as US.</p>}
+            {helpText[field.key] && <p className="muted">{helpText[field.key]}</p>}
             <FieldError id={field.key} errors={errors} />
-          </div>)}
-        </fieldset>
-        </div>
-      </section>
-      <button className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Save account details'}</button>
-      {saved && <p><Link className="primary-button" href="/profile/settings">Continue — choose your session mode</Link></p>}
+          </div>
+        })}
+      </fieldset>
+      <button className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+      <button type="button" className="secondary-button" disabled={busy} onClick={() => { setEditing(null); setErrors({}) }}>Cancel</button>
     </form>}
-    <nav className="panel" aria-label="Account controls">
-      <SettingsLink href="/profile/settings/account/identification" title="Profile & Identification" description="Your verification and Driver Eligibility documents" />
-      <SettingsLink href="/profile" title="Portrait & presence" />
-      <SettingsLink href="/profile/settings/security" title="Privacy & Security" />
-      <SettingsLink href="/profile/settings/subscription" title="Subscription & billing" />
-    </nav>
-    <section className="panel"><h2>Account status</h2><p>{data.preferences.account_state.replaceAll('_', ' ')}</p>
-      {data.preferences.frozen_until && <p>Frozen until {new Date(data.preferences.frozen_until).toLocaleDateString()}.</p>}
-      {data.preferences.account_state === 'active' && <>
-        <label className="form-field" htmlFor="freeze-months">Freeze duration<select id="freeze-months" value={months} disabled={busy} onChange={event => { setMonths(Number(event.target.value)); setConfirmFreeze(false) }}>{[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value} {value === 1 ? 'month' : 'months'}</option>)}</select></label>
-        <p>Freezing requests a pause in subscription collection, stops location sharing and sets your presence to offline.</p>
-        {!confirmFreeze ? <button className="secondary-button" disabled={busy} onClick={() => setConfirmFreeze(true)}>Review account freeze</button> : <div><p>Freeze your account for {months} {months === 1 ? 'month' : 'months'}?</p><button className="primary-button" disabled={busy} onClick={() => void changeStatus('freeze')}>Confirm freeze</button> <button className="secondary-button" disabled={busy} onClick={() => setConfirmFreeze(false)}>Cancel</button></div>}
-      </>}
-      {data.preferences.account_state === 'frozen' && <><p>Resuming also resumes subscription collection.</p><button className="primary-button" disabled={busy} onClick={() => void changeStatus('resume')}>{busy ? 'Resuming…' : 'Resume account and billing'}</button></>}
-      {data.preferences.account_state === 'deletion_requested' && <p>Your deletion request is awaiting review. Contact privacy support for updates.</p>}
-      <SettingsLink href="/profile/settings/privacy" title="Request account deletion" />
-    </section>
+    <SettingsGroup title="Identity">
+      <SettingsLink href="/profile/settings/account/identification" title="Identification" description="ID, Driver License and vehicle registration" value={statusText(data.identity?.status)} />
+    </SettingsGroup>
+    <SettingsGroup title="Account status">
+      <SettingsInfo title="Status" value={statusText(state)} description={data.preferences.frozen_until ? `Frozen until ${new Date(data.preferences.frozen_until).toLocaleDateString()}` : undefined} />
+    </SettingsGroup>
+    <SettingsGroup title="Account controls">
+      {state === 'active' && <SettingsAction title="Freeze account" description="Pause collection, stop location sharing and go offline" disabled={busy} onClick={() => setConfirmFreeze(value => !value)} />}
+      {state === 'frozen' && <SettingsAction title={busy ? 'Resuming…' : 'Resume account and billing'} description="Resuming also resumes subscription collection" disabled={busy} onClick={() => void changeStatus('resume')} />}
+      {state === 'deletion_requested' ? <SettingsInfo title="Deletion requested" description="Awaiting review. Contact privacy support for updates." /> : <SettingsLink href="/profile/settings/privacy/delete" title="Request account deletion" danger />}
+    </SettingsGroup>
+    {confirmFreeze && state === 'active' && <section className="panel" aria-label="Freeze account">
+      <label className="form-field" htmlFor="freeze-months">Freeze duration<select id="freeze-months" value={months} disabled={busy} onChange={event => setMonths(Number(event.target.value))}>{[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value} {value === 1 ? 'month' : 'months'}</option>)}</select></label>
+      <p>Freezing requests a pause in subscription collection, stops location sharing and sets your presence to offline.</p>
+      <button className="primary-button" disabled={busy} onClick={() => void changeStatus('freeze')}>{busy ? 'Freezing…' : `Freeze for ${months} ${months === 1 ? 'month' : 'months'}`}</button>
+      <button className="secondary-button" disabled={busy} onClick={() => setConfirmFreeze(false)}>Cancel</button>
+    </section>}
   </>
 }
 
 export default function AccountSettingsPage() {
   const account = useAccount()
-  return <AccountPage title="Account"><ResourceState loading={account.loading} error={account.error} retry={account.refresh}>{account.data && <AccountForm key={account.data.profile.id} data={account.data} refresh={account.refresh} />}</ResourceState><SignOutButton /></AccountPage>
+  return <AccountPage title="Account"><ResourceState loading={account.loading} error={account.error} retry={account.refresh}>{account.data && <AccountForm key={account.data.profile.id} data={account.data} refresh={account.refresh} />}</ResourceState></AccountPage>
 }
