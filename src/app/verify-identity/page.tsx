@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import AccountPage from '@/components/AccountPage'
 import { useCallback, useEffect, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
 import { useSearchParams } from 'next/navigation'
@@ -82,13 +83,12 @@ export default function VerifyIdentityPage() {
     }
   }
 
-  if (loading) return <main className="main-content"><p>Loading identity verification...</p></main>
+  if (loading) return <AccountPage title="Identity verification" back="/profile/settings/account/identification"><p role="status" className="status-note">Loading identity verification…</p></AccountPage>
   const verified = status === 'verified'
   const processing = status === 'processing'
   const canUseIdNumber = driverEligibilityContext && isDriver && isUsAccount
 
-  return <main className="main-content" style={{ maxWidth: 680, margin: '0 auto', padding: 20 }}>
-    <header><h1>{licensePurpose ? 'Verify Driver License' : driverEligibilityContext ? 'Driver Eligibility identity check' : 'Verify your identity'}</h1></header>
+  return <AccountPage title={licensePurpose ? 'Verify Driver License' : driverEligibilityContext ? 'Driver eligibility identity check' : 'Verify your identity'} back={driverEligibilityContext ? '/driver-eligibility' : '/profile/settings/account/identification'}>
     <section className="panel">
       <h2>{driverEligibilityContext ? 'Secure identity options' : 'Identity verification'}</h2>
       <p>Stripe securely verifies government-issued identity documents. You can use a Driver License, state ID card, or passport where supported. Seatbelt does not receive or store your document image or ID number.</p>
@@ -110,5 +110,5 @@ export default function VerifyIdentityPage() {
       {verified && (driverEligibilityContext || licensePurpose) && <p><a href="/driver-eligibility">Continue to Driver Eligibility</a></p>}
       {verified && !driverEligibilityContext && <p><a href="/feed">Continue to Seatbelt</a></p>}
     </section>
-  </main>
+  </AccountPage>
 }

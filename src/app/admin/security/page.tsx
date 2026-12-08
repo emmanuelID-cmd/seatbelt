@@ -1,5 +1,6 @@
 'use client'
 
+import AccountPage from '@/components/AccountPage'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -149,31 +150,20 @@ export default function AdminSecurityPage() {
     }
   }
 
-  if (loading) return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#111', color: '#777' }}>Loading administrator security...</main>
+  if (loading) return <AccountPage title="Administrator security"><p role="status" className="status-note">Loading administrator security…</p></AccountPage>
 
   if (accessDenied) {
     return (
-      <main style={{ minHeight: '100vh', background: '#111', color: '#e0e0e0', padding: '16px' }}>
-        <div style={{ maxWidth: '560px', margin: '0 auto' }}>
-          <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-            <button type="button" onClick={() => router.push('/profile/settings')} aria-label="Back to settings" style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '22px', cursor: 'pointer' }}>←</button>
-            <h1 style={{ margin: 0, fontSize: '18px' }}>Administrator security</h1>
-          </header>
+      <AccountPage title="Administrator security">
           <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
             <p role="alert" style={{ margin: 0, color: '#f87171', fontSize: '13px' }}>Administrator access is required.</p>
           </section>
-        </div>
-      </main>
+      </AccountPage>
     )
   }
 
   return (
-    <main style={{ minHeight: '100vh', background: '#111', color: '#e0e0e0', padding: '16px' }}>
-      <div style={{ maxWidth: '560px', margin: '0 auto' }}>
-        <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <button type="button" onClick={() => router.push('/profile/settings')} aria-label="Back to settings" style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '22px', cursor: 'pointer' }}>←</button>
-          <h1 style={{ margin: 0, fontSize: '18px' }}>Administrator security</h1>
-        </header>
+    <AccountPage title="Administrator security">
 
         <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
           <h2 style={{ margin: '0 0 8px', fontSize: '16px' }}>Multi-factor authentication</h2>
@@ -230,7 +220,6 @@ export default function AdminSecurityPage() {
 
           {backupFactor && <p style={{ margin: '18px 0 0', color: '#6dba6d', fontSize: '13px' }}>Both required authenticators are verified. Future administrator-only operations will require an MFA-verified session.</p>}
         </section>
-      </div>
-    </main>
+    </AccountPage>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
+import AccountPage from '@/components/AccountPage'
 import { useCallback, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 
 type DocumentType = 'registration' | 'insurance'
@@ -42,7 +42,6 @@ function statusColor(value: string) {
 }
 
 export default function DriverEligibilityReviewPage() {
-  const router = useRouter()
   const [submissions, setSubmissions] = useState<Submission[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [reasonCode, setReasonCode] = useState<ReasonCode>('unreadable_document')
@@ -124,12 +123,7 @@ export default function DriverEligibilityReviewPage() {
   }
 
   return (
-    <main style={{ minHeight: '100vh', background: '#111', color: '#e0e0e0', padding: '16px' }}>
-      <div style={{ maxWidth: '920px', margin: '0 auto' }}>
-        <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <button type="button" onClick={() => router.push('/profile/settings')} aria-label="Back to settings" style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '22px', cursor: 'pointer' }}>←</button>
-          <h1 style={{ margin: 0, fontSize: '20px' }}>Driver Eligibility Review</h1>
-        </header>
+    <AccountPage title="Driver eligibility review" wide>
 
         {(error || message) && <div role={error ? 'alert' : 'status'} style={{ marginBottom: '16px', border: `1px solid ${error ? '#f87171' : '#6dba6d'}`, borderRadius: '10px', background: error ? '#2a1a1a' : '#1a2a1a', padding: '12px 14px', color: error ? '#fecaca' : '#b8e0b8' }}>{error || message}</div>}
 
@@ -158,7 +152,6 @@ export default function DriverEligibilityReviewPage() {
             </section>}
           </div>
         )}
-      </div>
-    </main>
+    </AccountPage>
   )
 }
