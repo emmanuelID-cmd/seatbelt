@@ -5,11 +5,12 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { apiRequest } from '@/lib/apiClient'
+import Icon, { type IconName } from '@/components/Icons'
 
-const links = [
-  {href:'/feed',label:'Feed',icon:'🏠'}, {href:'/nearby',label:'Nearby',icon:'📍'},
-  {href:'/post',label:'Post',icon:'➕'}, {href:'/dms',label:'DMs',icon:'💬'},
-  {href:'/profile',label:'Profile',icon:'👤'},
+const links: {href:string;label:string;icon:IconName}[] = [
+  {href:'/feed',label:'Feed',icon:'home'}, {href:'/nearby',label:'Nearby',icon:'pin'},
+  {href:'/post',label:'Post',icon:'plus'}, {href:'/dms',label:'Messages',icon:'chat'},
+  {href:'/profile',label:'Profile',icon:'user'},
 ]
 const BackNavigation=createContext<(()=>void)|null>(null)
 export function useBackNavigation(fallback='/'){
@@ -63,6 +64,6 @@ export default function AppChrome({children,footer}:{children:ReactNode;footer:R
     {!ownBack&&<div className="global-back"><button className="back-button" aria-label="Go back" onClick={goBack}>←</button>{signedIn&&<Link href="/notifications" aria-label={`Notifications, ${unread} unread`}>Notifications{unread>0?` (${unread})`:''}</Link>}</div>}
     <div className="app-content" key={userId||'signed-out'}>{protectedPage&&!authResolved?<p className="status-note" role="status"><span className="loading-indicator"/>Checking your session…</p>:protectedPage&&!signedIn?<main className="account-page"><h1>Sign in to continue</h1><Link className="primary-button" href="/login">Sign in</Link></main>:children}</div>
     {footer}
-    {signedIn&&standard&&<nav className="bottom-navigation" aria-label="Main navigation">{links.map(link=><Link key={link.href} href={link.href} aria-current={pathname===link.href?'page':undefined}><span aria-hidden="true">{link.icon}</span>{link.label}</Link>)}</nav>}
+    {signedIn&&standard&&<nav className="bottom-navigation" aria-label="Main navigation">{links.map(link=><Link key={link.href} href={link.href} aria-current={pathname===link.href?'page':undefined}><Icon name={link.icon} />{link.label}</Link>)}</nav>}
   </div></BackNavigation.Provider>
 }
