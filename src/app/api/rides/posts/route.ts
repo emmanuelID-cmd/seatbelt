@@ -24,8 +24,31 @@ export async function GET(request: NextRequest) {
       }
       trips = trips.filter(trip => allowed.has(trip.post_type === 'driver' ? trip.driver_id : trip.rider_id))
     }
-    return NextResponse.json({ trips, session: current })
+    // Browse: show each poster as first name and last initial. My posts: count pending offers per post.
+    let enriched: (typeof trips[number] & { poster_name?: string; offer_count?: number })[] = trips
+    if (request.nextUrl.searchParams.get('mine') === 'true') {
+      if (trips.length) {
+        const offers = await ctx.db.from('ride_offers').select('trip_id').in('trip_id', trips.map(trip => trip.id)).eq('status', 'pending')
+        check(offers.error)
+        const counts = new Map<string, number>()
+        for (const offer of offers.data || []) counts.set(offer.trip_id, (counts.get(offer.trip_id) || 0) + 1)
+        enriched = trips.map(trip => ({ ...trip, offer_count: counts.get(trip.id) || 0 }))
+      }
+    } else if (trips.length) {
+      const posterIds = [...new Set(trips.map(trip => trip.post_type === 'driver' ? trip.driver_id : trip.rider_id).filter((id): id is string => Boolean(id)))]
+      const profiles = await ctx.db.from('profiles').select('id,full_name').in('id', posterIds)
+      check(profiles.error)
+      const names = new Map((profiles.data || []).map(row => [row.id as string, shortName(row.full_name as string | null)]))
+      enriched = trips.map(trip => ({ ...trip, poster_name: names.get((trip.post_type === 'driver' ? trip.driver_id : trip.rider_id) || '') || (trip.post_type === 'driver' ? 'Driver' : 'Rider') }))
+    }
+    return NextResponse.json({ trips: enriched, session: current })
   } catch (error) { return fail(error) }
+}
+/** "Marko Rivera" -> "Marko R."; never exposes a full legal name in the shared Feed. */
+function shortName(name: string | null) {
+  const parts = (name || '').trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return ''
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0]
 }
 export async function POST(request: NextRequest) {
   try {

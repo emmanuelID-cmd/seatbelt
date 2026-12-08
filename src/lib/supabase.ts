@@ -45,6 +45,8 @@ export type Trip = {
   created_at: string
   profiles?: Profile
   rider_profile?: Profile
+  poster_name?: string
+  offer_count?: number
 }
 
 export type Message = {

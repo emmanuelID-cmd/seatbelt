@@ -17,6 +17,12 @@ export async function GET(request:NextRequest){
 export async function PATCH(request:NextRequest){
   try{
     const user=await requireUser(request),body=await readBody(request)
+    // {all:true} marks every unread in-app notice for this user as read.
+    if(body.all===true){
+      const {error}=await createServiceRoleClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).eq('in_app_visible',true).is('read_at',null)
+      if(error)throw error
+      return NextResponse.json({ok:true})
+    }
     if(typeof body.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id))throw new RequestError('Choose a notification.')
     const {data,error}=await createServiceRoleClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',body.id).eq('user_id',user.id).eq('in_app_visible',true).select('id').maybeSingle()
     if(error)throw error
