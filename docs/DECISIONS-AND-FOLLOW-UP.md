@@ -571,6 +571,15 @@ Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
 - Requirement (approved): Settings and every page, including Help, legal documents, guides, Contact, Under construction pages, the account page and Reset password, use the same page shell; the app shell no longer draws a separate back row, and pages no longer carry their own logo, bell or gear.
 - Affected files: `src/components/AppChrome.tsx`, `src/components/AccountPage.tsx`, `src/components/BrandLogo.tsx`, `src/components/PolicyDocument.tsx`, `src/components/UnderConstruction.tsx`, `src/app/globals.css`, and the pages moved onto the shared shell.
 
+## Support Request Form
+
+Status: Approved 2026-12-07 / built on `feature/ui-ux-build`
+
+- Requirement (approved): One New request form at every entry point with Request type, Issue and Reason dropdowns (a recorded exception to the whole-row rule: choices inside a form use dropdowns). Subject and Details are always required, and each text field shows characters used / allowed at its bottom right.
+- Requirement (approved): For order issues, Details fills with a standard message the member accepts or edits; edits are never overwritten. Appeal and Privacy requests stay as request types, joined by App or technical problem, Payout issue and the Lost item order issue.
+- Requirement (approved): Handled cases: 911 notice for safety reasons, one refund case per order, missing refunds routed to the existing case, a linked refund offer after a complaint, no Order # needed for an unrecognized charge, and kept input on a failed submission.
+- Affected files: `src/lib/supportReasons.ts`, `src/app/profile/settings/support/`, Ride History and Privacy entry points, and [Support tickets and ride request reasons](SUPPORT-TICKET-REASONS.md).
+
 ## VERY IMPORTANT — External AGENTS.md Update
 
 This is **not** a Seatbelt decision or follow-up. It records a major update required in the external instruction file: `C:\Users\Github\AGENTS\AGENTS.md`.

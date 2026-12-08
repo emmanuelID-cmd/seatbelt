@@ -1,13 +1,43 @@
 # Support tickets and ride request reasons
 
-Status: Approved design. Implementation pending.
+Status: Approved design. Implemented on `feature/ui-ux-build` (2026-12-07). Interim limits: search filters the member's own tickets in the browser (up to 100) rather than through an API; Inbox notices reflect each ticket's current status because status history is not yet stored; replies after submission, Action needed, Appeal received and the "Email me routine ticket updates" preference are not built yet.
 
 ## Ticket views and entry points
 
-- **Settings → Support → Tickets** has three tabs. **Inbox** shows replies and requests for information. **Outbox** shows the user's submissions and replies. **Status** shows one row per ticket with its current state, last update, and next action. Users can start an order request here.
+- **Settings → Support → Tickets** has three tabs. **Inbox** shows replies and requests for information. **Outbox** shows the user's submissions and replies. **Status** shows one row per ticket with its current state, last update, and next action. Users start any request here through the New request form.
 - **Profile → Settings → Ride History → Order #** shows **Request: Cancel · Refund · Complaint** below the ride details, with actions available according to ride status. Pass the Order number into the form. Show **View refund request** if a case already exists. A ride that has ended offers Refund or Complaint.
 - Use Settings or Ride History for scheduled ride cancellation. For an active ride, the Cancel control in the Feed or ride conversation is preferred. Support and Ride History provide a path if that control is inaccessible.
-- Reuse the Support page shell and align search, filters, lists, and empty states across tabs. Use the same reason picker and confirmation layout at every entry point, following the consistency-page skill.
+- Reuse the Support page shell and align search, filters, lists, and empty states across tabs. Use the same New request form and confirmation layout at every entry point, following the consistency-page skill.
+
+## New request form
+
+Every entry point opens one **New request** form; request types and reasons are dropdowns, not separate pages. Choices inside a form use dropdowns; lists of pages and settings stay whole rows.
+
+- **Request type** (required): Order issue, General question, Request / Feature suggestion, Feedback, App or technical problem, Payout issue (Drivers), Account, eligibility or refund appeal, Privacy or data request.
+- **Issue** (Order issue only, required): Refund, Complaint, Cancel, Lost item.
+- **Reason** (Order issue only, required): the shared list for that issue below, filtered by role for Cancel and Lost item, with Other available.
+- **Order #** (Order issue only): required, except for "I don't recognize this charge." Ride History passes the order in.
+- **Subject** (always required, up to 100 characters) and **Details** (always required, up to 1,800 characters). Each text field shows characters used / characters allowed at its bottom right.
+- **Standard message:** once Issue and Reason are chosen, Details fills with a standard message built from the Issue, Reason and Order #. The member accepts it or edits it; after an edit, changing the Issue, Reason or Order # never overwrites the member's text.
+
+| Issue | Standard message |
+| --- | --- |
+| Refund | I'm requesting a review of the charge for Order {Order #}. Reason: {Reason} Please check the fare and let me know the outcome. |
+| Refund — unrecognized charge | I don't recognize a Seatbelt charge on my payment method. Reason: {Reason} Please check whether it belongs to my account and let me know the outcome. |
+| Complaint | I'm reporting a problem with Order {Order #}. Reason: {Reason}. Please review what happened on this ride. |
+| Cancel | I need to cancel Order {Order #}. Reason: {Reason}. I couldn't use the Cancel control on the ride. |
+| Lost item | I'm asking about a lost item from Order {Order #}. Reason: {Reason}. Please help arrange its return. |
+
+Other request types start with empty Details. Without an Order #, "Order {Order #}" reads "my ride".
+
+### Handled cases
+
+- **Safety reasons** (unsafe driving, crash or injury; threats, harassment or unwanted contact; safety concern) show "If you're in danger, call 911 now" before submitting.
+- **One refund case per order:** an open refund request for the same Order # is linked instead of opening a duplicate.
+- **Missing refund or Ride Credit** is routed to the existing case for that order when there is one.
+- **After a complaint,** the confirmation offers a linked refund request with the order filled in; the conduct and refund decisions stay separate.
+- **Cancel** reminds the member that the Cancel control in the ride conversation is quickest and that cancellation terms apply.
+- **A failed submission** keeps everything entered; the request limit shows its own message.
 
 ## Proposed ticket thread
 
@@ -95,3 +125,12 @@ Follow the [refund policy](REFUND-CREDIT-POLICY.md) and its one-case-per-order r
 - Other complaint
 
 Allow a private complaint without requiring a public rating. When the same incident also affects the fare, offer a linked refund request and reuse the incident information. Keep the conduct and refund decisions separate.
+
+### Lost item
+
+| Rider reasons | Driver reasons |
+| --- | --- |
+| I left an item in the vehicle | A Rider left an item in my vehicle |
+| Other | Other |
+
+Follow Terms of Service Section 13 (Personal Property and Lost-and-Found).
