@@ -1,100 +1,62 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import type { ReactNode } from 'react'
+import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
+import AccountPage from '@/components/AccountPage'
 
 type PolicyDocumentProps = {
+  /** Path under docs/, for example "Terms-of-Service.md" or "guidance/Hands-free-driving.md". */
   fileName: string
+  /** Show the "On this page" list of sections (legal documents). */
+  contents?: boolean
 }
 
-export default function PolicyDocument({ fileName }: PolicyDocumentProps) {
-  const filePath = path.join(process.cwd(), 'docs', fileName)
-  const content = fs.readFileSync(filePath, 'utf8')
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const textOf = (children: ReactNode): string => Array.isArray(children) ? children.map(textOf).join('') : typeof children === 'string' || typeof children === 'number' ? String(children) : children && typeof children === 'object' && 'props' in children ? textOf((children as { props: { children?: ReactNode } }).props.children) : ''
+const firstLine = (text: string) => text.split(/\r?\n/)[0]
 
+/** Maps links between docs to their app routes; leaves web links unchanged. */
+function route(href: string | undefined) {
+  if (!href) return '#'
+  if (/^(https?:|mailto:|#)/.test(href)) return href
+  const name = href.split('/').pop()?.split('#')[0] || ''
+  if (name === 'Terms-of-Service.md') return '/terms-of-service'
+  if (name === 'Privacy-Policy.md') return '/privacy-policy'
+  if (name.endsWith('.md') && (href.includes('guidance') || fs.existsSync(path.join(process.cwd(), 'docs', 'guidance', name)))) return `/help/${slug(name.replace(/\.md$/, ''))}`
+  return '#'
+}
+
+const components = {
+  h1: ({ children }: { children?: ReactNode }) => <h1 className="policy-title">{children}</h1>,
+  h2: ({ children }: { children?: ReactNode }) => <h2 id={slug(textOf(children))} className="policy-h2">{children}</h2>,
+  h3: ({ children }: { children?: ReactNode }) => <h3 className="policy-h3">{children}</h3>,
+  p: ({ children }: { children?: ReactNode }) => <p className="policy-p">{children}</p>,
+  ul: ({ children }: { children?: ReactNode }) => <ul className="policy-ul">{children}</ul>,
+  li: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
+  blockquote: ({ children }: { children?: ReactNode }) => <blockquote className="policy-callout">{children}</blockquote>,
+  a: ({ href, children }: { href?: string; children?: ReactNode }) => { const to = route(href); return /^https?:/.test(to) ? <a href={to} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens a new tab)</span></a> : <Link href={to}>{children}</Link> },
+}
+
+export default function PolicyDocument({ fileName, contents = false }: PolicyDocumentProps) {
+  const raw = fs.readFileSync(path.join(process.cwd(), 'docs', fileName), 'utf8')
+  const title = /^# (.+)$/m.exec(raw)?.[1]?.trim() || 'Seatbelt'
+  const content = raw.replace(/^# .+\r?\n/m, '')
+  const parts = content.split(/^## /m)
+  // Legal documents get an "On this page" list of every section, placed after the title.
+  const sections = contents ? parts.slice(1).map(part => firstLine(part).replace(/[*_`]/g, '').trim()) : []
   return (
-    <>
-      <main
-        style={{
-          maxWidth: '52rem',
-          margin: '0 auto',
-          padding: '2rem 1.25rem 4rem',
-          fontFamily: 'inherit',
-          color: 'inherit',
-          fontSize: '1rem',
-          lineHeight: '1.6rem',
-        }}
-      >
-        <ReactMarkdown
-          components={{
-            h1: ({ children }) => (
-              <h1
-                style={{
-                  fontSize: '1.5rem',
-                  fontWeight: 700,
-                  lineHeight: '2rem',
-                  margin: '0 0 2rem',
-                }}
-              >
-                {children}
-              </h1>
-            ),
-            h2: ({ children }) => (
-              <h2
-                style={{
-                  borderTop: '1px solid currentColor',
-                  fontSize: '1.5rem',
-                  fontWeight: 700,
-                  lineHeight: '2rem',
-                  margin: '2.5rem 0 1rem',
-                  paddingTop: '1.5rem',
-                }}
-              >
-                {children}
-              </h2>
-            ),
-            h3: ({ children }) => (
-              <h3
-                style={{
-                  fontSize: '1.125rem',
-                  fontWeight: 600,
-                  lineHeight: '1.6rem',
-                  margin: '1.5rem 0 0.75rem',
-                }}
-              >
-                {children}
-              </h3>
-            ),
-            p: ({ children }) => (
-              <p style={{ margin: '0 0 1rem' }}>{children}</p>
-            ),
-            ul: ({ children }) => (
-              <ul style={{ margin: '0 0 1rem', paddingLeft: '1.5rem' }}>
-                {children}
-              </ul>
-            ),
-            li: ({ children }) => (
-              <li style={{ marginBottom: '0.5rem' }}>{children}</li>
-            ),
-            blockquote: ({ children }) => (
-              <blockquote
-                style={{
-                  margin: '1rem 0',
-                  padding: '0.75rem 1rem',
-                  borderLeft: '0.25rem solid currentColor',
-                }}
-              >
-                {children}
-              </blockquote>
-            ),
-            a: ({ href, children }) => (
-              <a href={href} target="_blank" rel="noreferrer">
-                {children}
-              </a>
-            ),
-          }}
-        >
-          {content}
-        </ReactMarkdown>
-      </main>
-    </>
+    <AccountPage title={title} back="/help">
+    <div className="policy-document">
+      <ReactMarkdown components={components}>{sections.length ? parts[0] : content}</ReactMarkdown>
+      {sections.length > 0 && <>
+        <details className="settings-disclosure settings-list policy-contents">
+          <summary className="settings-link"><span className="settings-row-text"><strong>On this page</strong><small>{sections.length} sections</small></span><span className="settings-row-end"><span className="settings-mark" aria-hidden="true">▾</span></span></summary>
+          <ol className="settings-disclosure-body">{sections.map(section => <li key={section}><a href={`#${slug(section)}`}>{section}</a></li>)}</ol>
+        </details>
+        <ReactMarkdown components={components}>{'## ' + parts.slice(1).join('## ')}</ReactMarkdown>
+      </>}
+    </div>
+    </AccountPage>
   )
 }
