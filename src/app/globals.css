@@ -162,6 +162,74 @@ input.settings-switch[type=checkbox]:disabled { cursor:default; }
 .crest-shine { animation:crest-shine 3.6s ease-in-out infinite; }
 @keyframes crest-shine { 0%,55% { transform:skewX(-20deg) translateX(0); } 100% { transform:skewX(-20deg) translateX(80px); } }
 @media(prefers-reduced-motion:reduce) { .crest-shine { animation:none; display:none; } }
+.header-bell { position:relative; display:grid; place-items:center; width:44px; height:44px; color:#ccc; border-radius:12px; }
+.header-bell:hover { color:#c8b86a; }
+.header-bell-dot { position:absolute; top:9px; right:10px; width:9px; height:9px; border-radius:50%; background:#c8b86a; border:2px solid #111; }
+.account-heading-action { display:flex; align-items:center; gap:4px; }
+/* Messages */
+.filter-chip { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#252318; border:1px solid #45402c; border-radius:14px; padding:10px 12px 10px 16px; margin-bottom:14px; }
+.filter-chip small { display:block; color:#aaa; }
+.filter-chip button { width:36px; height:36px; border-radius:50%; border:1px solid #555; background:transparent; color:#ddd; }
+.thread-row { gap:12px; }
+.thread-initials { flex:0 0 40px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#2a2f38; border:1px solid #555; font-weight:700; color:#ddd; }
+.thread-row .settings-row-text { flex:1; }
+.thread-preview { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.thread-status { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#1a1a1a; border:1px solid #333; border-radius:14px; padding:12px 16px; margin-bottom:14px; }
+.thread-status small { display:block; color:#aaa; }
+.thread-badge { flex-shrink:0; font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; background:#25324a; color:#9cc4ff; }
+.thread-badge.ok { background:#1c2b1c; color:#b9e9b9; }
+.offer-card { background:linear-gradient(160deg,#2a2614,#1a1a1a); border:1px solid #6b5f2c; border-radius:16px; padding:16px; margin-bottom:14px; }
+.offer-label { display:block; font-size:12px; font-weight:700; color:#e3d584; text-transform:uppercase; letter-spacing:.06em; }
+.offer-amount { display:block; font-size:32px; font-weight:800; color:#fff; margin:2px 0 10px; }
+.offer-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.offer-actions button { margin:0; width:100%; }
+.offer-confirm p { margin-bottom:10px; }
+.offer-form { margin-bottom:14px; }
+.offer-row { display:flex; gap:8px; }
+.offer-row .primary-button { margin:0; flex-shrink:0; }
+.chat { display:flex; flex-direction:column; gap:8px; margin:6px 0 14px; }
+.chat-empty,.chat-older { align-self:center; }
+.bubble { max-width:78%; padding:9px 12px; border-radius:16px; overflow-wrap:anywhere; }
+.bubble p { white-space:pre-wrap; margin:0; line-height:1.45; }
+.bubble time { display:block; font-size:11px; opacity:.7; margin-top:3px; }
+.bubble.theirs { align-self:flex-start; background:#222; border:1px solid #333; border-bottom-left-radius:4px; }
+.bubble.mine { align-self:flex-end; background:#c8b86a; color:#111; border-bottom-right-radius:4px; }
+.composer-row { display:flex; gap:8px; align-items:center; background:#1a1a1a; border:1px solid #333; border-radius:24px; padding:6px 6px 6px 12px; }
+.composer-row textarea { flex:1; border:0; background:transparent; resize:none; min-height:36px; padding:8px 4px; font-size:16px; }
+.composer-send { flex:0 0 42px; width:42px; height:42px; border-radius:50%; border:0; background:#c8b86a; color:#111; display:grid; place-items:center; }
+/* Notifications */
+.notice-dot { flex:0 0 10px; width:10px; height:10px; border-radius:50%; background:#c8b86a; }
+.notice-dot.read { background:transparent; border:1px solid #444; }
+.notice-row { gap:12px; }
+.notice-row .settings-row-text { flex:1; }
+/* Post a ride: price range and seats on one line */
+.price-seats { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr); gap:10px; align-items:end; border:0; padding:0; margin:0 0 4px; }
+.price-seats legend { font-weight:600; font-size:14px; margin-bottom:8px; }
+.price-seats .form-field { margin-bottom:0; }
+.seat-label { font-weight:600; }
+.seat-stepper { display:flex; align-items:center; justify-content:space-between; border:1px solid #555; border-radius:10px; background:#1e1e1e; padding:3px; min-height:44px; }
+.seat-stepper button { width:40px; height:38px; border:0; border-radius:8px; background:#262626; color:#c8b86a; font-size:20px; }
+.seat-stepper output { font-weight:700; font-size:16px; min-width:24px; text-align:center; }
+/* Nearby: opt-in map with on-device Driver markers, and the one-line proximity control */
+.linklike { background:none; border:0; padding:0; color:#c8b86a; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.nearby-map { position:relative; margin:0 0 12px; border:1px solid #333; border-radius:14px; overflow:hidden; background:#151515; }
+.nearby-map img { display:block; width:100%; height:auto; }
+.nearby-map figcaption { position:absolute; right:10px; bottom:8px; background:rgba(17,17,17,.8); padding:2px 10px; border-radius:99px; font-size:13px; }
+.nearby-map-state { position:absolute; left:10px; top:10px; margin:0; background:rgba(17,17,17,.85); padding:6px 10px; border-radius:8px; font-size:13px; }
+.nearby-you,.nearby-driver,.nearby-radius { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; }
+.nearby-you { width:14px; height:14px; background:#6aa9ff; border:2px solid #fff; }
+.nearby-radius { background:rgba(106,169,255,.18); border:1px solid rgba(106,169,255,.6); min-width:10px; }
+.nearby-driver { width:14px; height:14px; background:#c8b86a; border:2px solid #111; box-shadow:0 0 0 4px rgba(200,184,106,.25); }
+.nearby-map-optin { border:1px dashed #444; border-radius:14px; padding:14px; margin-bottom:12px; }
+.proximity-control { display:flex; align-items:center; gap:14px; margin:4px 0 14px; }
+.proximity-switch { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; flex-shrink:0; cursor:pointer; }
+.proximity-slider { flex:1; min-width:0; }
+.proximity-slider.off { opacity:.5; }
+.proximity-value { display:block; font-size:13px; color:#ccc; margin-bottom:2px; }
+.proximity-slider input[type=range] { width:100%; padding:0; border:0; background:transparent; accent-color:#c8b86a; }
+.proximity-ticks { display:flex; justify-content:space-between; font-size:11px; color:#888; padding:0 2px; }
+.proximity-ticks .on { color:#c8b86a; font-weight:700; }
+.nearby-find { width:100%; margin:0; min-height:52px; font-size:16px; }
 /* Subscription plan cards: Gold leads, Silver second, Bronze plain */
 .plan-list { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; margin-bottom:20px; }
 @media(min-width:600px) { .plan-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }

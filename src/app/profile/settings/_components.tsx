@@ -32,7 +32,15 @@ export function useResource<T>(path: string | null) {
     } catch (cause) {
       if (!next.signal.aborted) { setError(requestError(cause)); setData(null) }
       return null
-    } finally { if (!next.signal.aborted) setLoading(false) }
+    } finally { if (!next.signal.aborted) setLoading(false); if (controller.current === next) controller.current = null }
+  }, [path])
+  /** Reloads in the background without a loading state (for auto-refresh); keeps current data on failure. */
+  const poll = useCallback(async () => {
+    if (!path || controller.current) return null
+    const next = new AbortController()
+    controller.current = next
+    try { const result = await apiRequest<T>(path, { signal: next.signal }); if (!next.signal.aborted) setData(result); return result }
+    catch { return null } finally { if (controller.current === next) controller.current = null }
   }, [path])
   useEffect(() => {
     let userId: string | undefined
@@ -48,7 +56,7 @@ export function useResource<T>(path: string | null) {
     })
     return () => { window.clearTimeout(timer); controller.current?.abort(); subscription.unsubscribe() }
   }, [refresh])
-  return { data, setData, loading, error, refresh }
+  return { data, setData, loading, error, refresh, poll }
 }
 
 export function useAccount() { return useResource<AccountData>('/api/account') }

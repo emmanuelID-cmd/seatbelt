@@ -13,6 +13,9 @@ const links: {href:string;label:string;icon:IconName}[] = [
   {href:'/profile',label:'Profile',icon:'user'},
 ]
 const BackNavigation=createContext<(()=>void)|null>(null)
+const Unread=createContext(0)
+/** Unread notification count loaded by the app shell, for the header bell. */
+export function useUnreadCount(){return useContext(Unread)}
 export function useBackNavigation(fallback='/'){
   const back=useContext(BackNavigation),router=useRouter()
   return back||(()=>router.push(fallback))
@@ -60,10 +63,10 @@ export default function AppChrome({children,footer}:{children:ReactNode;footer:R
     if(signedIn&&(!previousPath||previousPath==='/login')){router.replace('/feed');return}
     if(previous.current)router.back();else router.push(signedIn?'/feed':'/')
   }
-  return <BackNavigation.Provider value={goBack}><div className={`app-frame${signedIn&&standard?' with-bottom-nav':''}`}>
+  return <BackNavigation.Provider value={goBack}><Unread.Provider value={unread}><div className={`app-frame${signedIn&&standard?' with-bottom-nav':''}`}>
     {!ownBack&&<div className="global-back"><button className="back-button" aria-label="Go back" onClick={goBack}>←</button>{signedIn&&<Link href="/notifications" aria-label={`Notifications, ${unread} unread`}>Notifications{unread>0?` (${unread})`:''}</Link>}</div>}
     <div className="app-content" key={userId||'signed-out'}>{protectedPage&&!authResolved?<p className="status-note" role="status"><span className="loading-indicator"/>Checking your session…</p>:protectedPage&&!signedIn?<main className="account-page"><h1>Sign in to continue</h1><Link className="primary-button" href="/login">Sign in</Link></main>:children}</div>
     {footer}
     {signedIn&&standard&&<nav className="bottom-navigation" aria-label="Main navigation">{links.map(link=><Link key={link.href} href={link.href} aria-current={pathname===link.href?'page':undefined}><Icon name={link.icon} />{link.label}</Link>)}</nav>}
-  </div></BackNavigation.Provider>
+  </div></Unread.Provider></BackNavigation.Provider>
 }
