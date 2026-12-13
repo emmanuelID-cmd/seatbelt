@@ -10,11 +10,12 @@ export const plans: { tier: MemberTier; price: string; yearly?: string; rider?: 
   { tier: 'GOLD', price: '$30 / month', yearly: '$300 / year · save $60', rider: '10 Personal Drivers and the highest request visibility', driver: 'First ride alerts, hands-free future requests and 95% of settled fares', both: '50% more ride points and priority support within the same urgency level' },
 ]
 
-export function PlanCard({ plan, current, action }: { plan: typeof plans[number]; current: boolean; action: React.ReactNode }) {
+export function PlanCard({ plan, current, action, cycle = 'month' }: { plan: typeof plans[number]; current: boolean; action: React.ReactNode; cycle?: 'month' | 'year' }) {
+  const yearlyFirst = cycle === 'year' && Boolean(plan.yearly)
   return <article className={`plan-card plan-${plan.tier.toLowerCase()}${current ? ' current' : ''}`} aria-label={`${plan.tier} plan`}>
     <header className="plan-head"><MemberBadge tier={plan.tier} />{current && <span className="plan-current">Your plan</span>}</header>
-    <p className="plan-price">{plan.price}</p>
-    {plan.yearly && <p className="plan-yearly">or {plan.yearly}</p>}
+    <p className="plan-price">{yearlyFirst ? plan.yearly : plan.price}</p>
+    {plan.yearly && <p className="plan-yearly">or {yearlyFirst ? plan.price : plan.yearly}</p>}
     <dl className="plan-benefits">
       {plan.rider && <><dt>Rider</dt><dd>{plan.rider}</dd></>}
       <dt>Driver</dt><dd>{plan.driver}</dd>

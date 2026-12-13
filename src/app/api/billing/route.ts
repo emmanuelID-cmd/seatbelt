@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { billingAccount, billingConfigured, billingResponse, billingTiers, billingUser, currentSubscription, getBillingStripe, isoTime, tierForSubscription, tierPrice } from '@/lib/billing'
+import { billingAccount, billingConfigured, billingIntervals, billingResponse, billingTiers, billingUser, currentSubscription, getBillingStripe, isoTime, tierForSubscription, tierPrice, validPlanPrice } from '@/lib/billing'
 import { createServiceRoleClient } from '@/lib/supabaseServer'
 
 export const runtime = 'nodejs'
@@ -21,15 +21,15 @@ export async function GET(request: NextRequest) {
       cancelAtPeriodEnd: false, collectionPaused: false, frozenUntil: null }
     if (!base.configured) return NextResponse.json(base, { headers: { 'Cache-Control': 'no-store' } })
     const stripe = getBillingStripe()
-    for (const tier of billingTiers) {
-      const id = tierPrice(tier)
-      if (!id) continue
-      const price = await stripe.prices.retrieve(id)
-      if (price.active && price.currency === 'usd' && price.recurring?.usage_type === 'licensed' && price.unit_amount !== null) {
-        base.availableTiers.push(tier)
-        base.prices.push({ tier, amountCents: price.unit_amount, interval: price.recurring.interval, intervalCount: price.recurring.interval_count })
-      }
-    }
+    const configuredPrices = billingTiers.flatMap(tier => billingIntervals.map(interval => ({ tier, interval, id: tierPrice(tier, interval) })))
+      .filter((item): item is typeof item & { id: string } => Boolean(item.id))
+    const retrieved = await Promise.all(configuredPrices.map(item => stripe.prices.retrieve(item.id)))
+    configuredPrices.forEach((item, index) => {
+      const price = retrieved[index]
+      if (!validPlanPrice(price, item.interval)) return
+      if (!base.availableTiers.includes(item.tier)) base.availableTiers.push(item.tier)
+      base.prices.push({ tier: item.tier, amountCents: price.unit_amount!, interval: item.interval, intervalCount: 1 })
+    })
     const account = await billingAccount(user.id)
     const sub = await currentSubscription(user.id)
     if (account?.customer_id) {

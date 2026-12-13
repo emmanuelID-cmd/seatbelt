@@ -72,10 +72,22 @@ export async function ensureBillingCustomer(userId: string) {
 }
 export const billingTiers = ['BRONZE', 'SILVER', 'GOLD'] as const
 export type BillingTier = typeof billingTiers[number]
-export function tierPrice(tier: BillingTier) { return process.env[`STRIPE_PRICE_${tier}`]?.trim() || null }
+export const billingIntervals = ['month', 'year'] as const
+export type BillingInterval = typeof billingIntervals[number]
+// Monthly prices use STRIPE_PRICE_<TIER>; yearly prices use STRIPE_PRICE_<TIER>_YEARLY.
+// Only Stripe price IDs count; a product ID (prod_) leaves the plan unavailable instead of failing billing.
+export function tierPrice(tier: BillingTier, interval: BillingInterval = 'month') {
+  const id = process.env[`STRIPE_PRICE_${tier}${interval === 'year' ? '_YEARLY' : ''}`]?.trim()
+  return id?.startsWith('price_') ? id : null
+}
+/** True when a Stripe price can be sold as this plan's billing cycle. */
+export function validPlanPrice(price: Stripe.Price, interval: BillingInterval) {
+  return price.active && price.currency === 'usd' && price.unit_amount !== null && price.recurring?.usage_type === 'licensed' &&
+    price.recurring.interval === interval && price.recurring.interval_count === 1
+}
 export function tierForSubscription(subscription: Stripe.Subscription): BillingTier | null {
   const price = subscription.items.data[0]?.price.id
-  return billingTiers.find(tier => tierPrice(tier) === price) || null
+  return billingTiers.find(tier => billingIntervals.some(interval => tierPrice(tier, interval) === price)) || null
 }
 export function stripeId(value: string | { id: string } | null | undefined) {
   return typeof value === 'string' ? value : value?.id || null

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import AccountPage, { Feedback, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
+import AccountPage, { Feedback, SegmentedControl, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import { apiRequest } from '@/lib/apiClient'
 import { requestError, ResourceState } from '../_components'
 import { billingDate, BillingLoading, useBilling, useHostedBilling } from '../payment/_billing'
@@ -11,6 +11,7 @@ export default function SubscriptionSettings() {
   const { data, loading, error, refresh } = useBilling()
   const hosted = useHostedBilling()
   const [months, setMonths] = useState(1)
+  const [cycle, setCycle] = useState<'month' | 'year'>('month')
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
   const [message, setMessage] = useState('')
@@ -54,14 +55,16 @@ export default function SubscriptionSettings() {
             </> : <SettingsAction title="Cancel renewal" description={`Your plan stays active until ${billingDate(data.renewalAt)}`} danger disabled={disabled} onClick={() => setConfirmCancel(true)} />}
           </SettingsGroup>}
         </>}
-        <h2 className="settings-group-title">Plans</h2>
+        <SegmentedControl label="Plans" name="billing-cycle" value={cycle} onChange={setCycle} disabled={disabled}
+          options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} />
         <div className="plan-list">{plans.map(plan => {
           const current = hasSubscription ? data.tier?.toUpperCase() === plan.tier : plan.tier === 'BRONZE'
-          const price = data.prices.find(item => item.tier.toUpperCase() === plan.tier)
+          const price = data.prices.find(item => item.tier.toUpperCase() === plan.tier && item.interval === cycle)
           const canChoose = data.configured && !hasSubscription && Boolean(price) && data.accountState === 'active'
+          const name = `${plan.tier[0]}${plan.tier.slice(1).toLowerCase()}`
           const action = current ? null : plan.tier === 'BRONZE' ? <p className="muted">Included when no paid plan is active.</p>
-            : <button type="button" className={plan.tier === 'GOLD' ? 'primary-button' : 'secondary-button'} disabled={!canChoose || disabled} onClick={() => price && void hosted.open('/api/billing/checkout', { tier: price.tier })}>{canChoose ? `Choose ${plan.tier[0]}${plan.tier.slice(1).toLowerCase()}` : 'Not available yet'}</button>
-          return <PlanCard key={plan.tier} plan={plan} current={current} action={action} />
+            : <button type="button" className={plan.tier === 'GOLD' ? 'primary-button' : 'secondary-button'} disabled={!canChoose || disabled} onClick={() => price && void hosted.open('/api/billing/checkout', { tier: price.tier, interval: cycle })}>{canChoose ? `Choose ${name} ${cycle === 'year' ? 'yearly' : 'monthly'}` : 'Not available yet'}</button>
+          return <PlanCard key={plan.tier} plan={plan} current={current} action={action} cycle={cycle} />
         })}</div>
         <p className="settings-hint" style={{ marginTop: -8 }}>Draft plan details. Stripe checkout shows the final recurring price and terms before you subscribe.{data.accountState !== 'active' ? ' Reactivate your account before starting a subscription.' : ''}</p>
         <Feedback error={actionError || hosted.error} success={message} />
