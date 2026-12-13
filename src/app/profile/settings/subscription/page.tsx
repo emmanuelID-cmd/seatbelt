@@ -16,7 +16,9 @@ export default function SubscriptionSettings() {
   const [actionError, setActionError] = useState('')
   const [message, setMessage] = useState('')
   const [confirmCancel, setConfirmCancel] = useState(false)
-  const hasSubscription = Boolean(data && !['none', 'not_configured', 'canceled', 'incomplete_expired'].includes(data.status))
+  const hasSubscription = Boolean(data && !['none', 'not_configured', 'complimentary', 'canceled', 'incomplete_expired'].includes(data.status))
+  // Administrators have complimentary Gold: no checkout, pause or cancel controls are offered.
+  const complimentary = data?.complimentary === 'admin'
   async function change(action: 'cancel' | 'freeze' | 'resume') {
     if (busy || hosted.busy) return
     setBusy(true); setActionError(''); setMessage('')
@@ -33,7 +35,11 @@ export default function SubscriptionSettings() {
     {loading && <BillingLoading />}
     <ResourceState loading={false} error={error} retry={refresh}>
       {data && <>
-        {!data.configured ? <p className="status-note">Subscriptions are not configured yet. No paid plan can be started here.</p> : <>
+        {complimentary && <SettingsGroup title="Current plan">
+          <SettingsInfo title="Complimentary access: Administrator" description="Gold benefits are included with your administrator role. You are never billed." value="Gold" />
+          {hasSubscription && <SettingsAction title="Billing portal" description={data.portalConfigured ? 'Review or cancel an earlier paid subscription' : 'Not configured yet'} external disabled={disabled || !data.portalConfigured} onClick={() => void hosted.open('/api/billing/portal')} />}
+        </SettingsGroup>}
+        {complimentary ? null : !data.configured ? <p className="status-note">Subscriptions are not configured yet. No paid plan can be started here.</p> : <>
           <p className="status-note">{data.mode === 'test' ? 'Test billing — no live subscription charges.' : 'Live billing — subscriptions renew with real charges.'}</p>
           <SettingsGroup title="Current plan">
             <SettingsInfo title={data.tier || 'No plan'} description={hasSubscription ? `${data.cancelAtPeriodEnd ? 'Ends' : 'Renews'} ${billingDate(data.renewalAt)}${data.startedAt ? ` · Started ${billingDate(data.startedAt)}` : ''}` : undefined} value={data.status.replaceAll('_', ' ')} />
@@ -58,15 +64,15 @@ export default function SubscriptionSettings() {
         <SegmentedControl label="Plans" name="billing-cycle" value={cycle} onChange={setCycle} disabled={disabled}
           options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} />
         <div className="plan-list">{plans.map(plan => {
-          const current = hasSubscription ? data.tier?.toUpperCase() === plan.tier : plan.tier === 'BRONZE'
+          const current = complimentary ? plan.tier === 'GOLD' : hasSubscription ? data.tier?.toUpperCase() === plan.tier : plan.tier === 'BRONZE'
           const price = data.prices.find(item => item.tier.toUpperCase() === plan.tier && item.interval === cycle)
-          const canChoose = data.configured && !hasSubscription && Boolean(price) && data.accountState === 'active'
+          const canChoose = !complimentary && data.configured && !hasSubscription && Boolean(price) && data.accountState === 'active'
           const name = `${plan.tier[0]}${plan.tier.slice(1).toLowerCase()}`
-          const action = current ? null : plan.tier === 'BRONZE' ? <p className="muted">Included when no paid plan is active.</p>
+          const action = current ? null : complimentary ? <p className="muted">Not needed with complimentary Gold access.</p> : plan.tier === 'BRONZE' ? <p className="muted">Included when no paid plan is active.</p>
             : <button type="button" className={plan.tier === 'GOLD' ? 'primary-button' : 'secondary-button'} disabled={!canChoose || disabled} onClick={() => price && void hosted.open('/api/billing/checkout', { tier: price.tier, interval: cycle })}>{canChoose ? `Choose ${name} ${cycle === 'year' ? 'yearly' : 'monthly'}` : 'Not available yet'}</button>
           return <PlanCard key={plan.tier} plan={plan} current={current} action={action} cycle={cycle} />
         })}</div>
-        <p className="settings-hint" style={{ marginTop: -8 }}>Draft plan details. Stripe checkout shows the final recurring price and terms before you subscribe.{data.accountState !== 'active' ? ' Reactivate your account before starting a subscription.' : ''}</p>
+        <p className="settings-hint" style={{ marginTop: -8 }}>{complimentary ? 'Draft plan details. Administrators have complimentary Gold access and no checkout is needed.' : <>Draft plan details. Stripe checkout shows the final recurring price and terms before you subscribe.{data.accountState !== 'active' ? ' Reactivate your account before starting a subscription.' : ''}</>}</p>
         <Feedback error={actionError || hosted.error} success={message} />
         {(busy || hosted.busy) && <BillingLoading />}
         <SettingsGroup>

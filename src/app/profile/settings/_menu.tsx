@@ -1,8 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Feedback, SettingsGroup, SettingsLink } from '@/components/AccountPage'
-import { supabase } from '@/lib/supabase'
+import { SettingsGroup, SettingsLink } from '@/components/AccountPage'
 import { SignOutButton } from './_components'
 
 const groups: { title: string; className?: string; links: { href: string; title: string; description?: string; badge?: string }[] }[] = [
@@ -32,20 +30,6 @@ const groups: { title: string; className?: string; links: { href: string; title:
 ]
 
 export default function SettingsMenu() {
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [adminError, setAdminError] = useState('')
-  useEffect(() => {
-    const controller = new AbortController()
-    void supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) return
-      const result = await fetch('/api/admin/security', { headers: { Authorization: `Bearer ${session.access_token}` }, signal: controller.signal })
-      if (!controller.signal.aborted) {
-        setIsAdmin(result.ok)
-        if (!result.ok && result.status !== 403 && result.status !== 401) setAdminError('Administrator access could not be checked. Reload to try again.')
-      }
-    }).catch(() => { if (!controller.signal.aborted) setAdminError('Administrator access could not be checked. Reload to try again.') })
-    return () => controller.abort()
-  }, [])
   return <nav className="settings-menu" aria-label="Settings">
     {groups.map(group => <SettingsGroup key={group.title} title={group.title}>{group.links.map(link => <SettingsLink key={link.href} {...link} />)}</SettingsGroup>)}
     {/* App only: the website footer carries these links. Contact is under Help. */}
@@ -56,13 +40,6 @@ export default function SettingsMenu() {
       <SettingsLink href="/partners" title="Partners" />
       <SettingsLink href="/affiliates" title="Affiliates" />
     </SettingsGroup>
-    <Feedback error={adminError} />
-    {isAdmin && <SettingsGroup title="Administrator">
-      <SettingsLink href="/admin/security" title="Administrator security" />
-      <SettingsLink href="/admin/driver-eligibility" title="Driver eligibility review" />
-      <SettingsLink href="/admin" title="Admin" description="Analytics and administrator tools" />
-      <SettingsLink href="/admin/support" title="Support requests" />
-    </SettingsGroup>}
     <SignOutButton />
   </nav>
 }

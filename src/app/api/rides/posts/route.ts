@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { action, body, check, context, fail, postInput, session, tripColumns } from '../_server'
+import { verificationBadges, type Badges } from '@/lib/verification'
 export async function GET(request: NextRequest) {
   try {
     const ctx = await context(request), current = await session(ctx)
@@ -24,8 +25,8 @@ export async function GET(request: NextRequest) {
       }
       trips = trips.filter(trip => allowed.has(trip.post_type === 'driver' ? trip.driver_id : trip.rider_id))
     }
-    // Browse: show each poster as first name and last initial. My posts: count pending offers per post.
-    let enriched: (typeof trips[number] & { poster_name?: string; offer_count?: number })[] = trips
+    // Browse: show each poster as first name and last initial, with server-verified badges. My posts: count pending offers per post.
+    let enriched: (typeof trips[number] & { poster_name?: string; offer_count?: number; poster_badges?: Badges })[] = trips
     if (request.nextUrl.searchParams.get('mine') === 'true') {
       if (trips.length) {
         const offers = await ctx.db.from('ride_offers').select('trip_id').in('trip_id', trips.map(trip => trip.id)).eq('status', 'pending')
@@ -36,10 +37,13 @@ export async function GET(request: NextRequest) {
       }
     } else if (trips.length) {
       const posterIds = [...new Set(trips.map(trip => trip.post_type === 'driver' ? trip.driver_id : trip.rider_id).filter((id): id is string => Boolean(id)))]
-      const profiles = await ctx.db.from('profiles').select('id,full_name').in('id', posterIds)
+      const [profiles, badges] = await Promise.all([ctx.db.from('profiles').select('id,full_name').in('id', posterIds), verificationBadges(ctx.db, posterIds, check)])
       check(profiles.error)
       const names = new Map((profiles.data || []).map(row => [row.id as string, shortName(row.full_name as string | null)]))
-      enriched = trips.map(trip => ({ ...trip, poster_name: names.get((trip.post_type === 'driver' ? trip.driver_id : trip.rider_id) || '') || (trip.post_type === 'driver' ? 'Driver' : 'Rider') }))
+      enriched = trips.map(trip => {
+        const poster = (trip.post_type === 'driver' ? trip.driver_id : trip.rider_id) || ''
+        return { ...trip, poster_name: names.get(poster) || (trip.post_type === 'driver' ? 'Driver' : 'Rider'), poster_badges: badges.get(poster) || { idVerified: false, driverVerified: false } }
+      })
     }
     return NextResponse.json({ trips: enriched, session: current })
   } catch (error) { return fail(error) }

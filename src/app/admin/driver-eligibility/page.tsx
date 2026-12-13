@@ -123,7 +123,7 @@ export default function DriverEligibilityReviewPage() {
   }
 
   return (
-    <AccountPage title="Driver eligibility review" wide>
+    <AccountPage title="Driver eligibility review" back="/admin" wide>
 
         {(error || message) && <div role={error ? 'alert' : 'status'} style={{ marginBottom: '16px', border: `1px solid ${error ? '#f87171' : '#6dba6d'}`, borderRadius: '10px', background: error ? '#2a1a1a' : '#1a2a1a', padding: '12px 14px', color: error ? '#fecaca' : '#b8e0b8' }}>{error || message}</div>}
 

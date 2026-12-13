@@ -57,7 +57,7 @@ export default function SecurityPage() {
       <SettingsInfo title="Passkeys" value="Not available yet" description="Requires a configured service" />
       <SettingsInfo title="Text-message codes" value="Not available yet" description="Requires an approved text provider" />
     </SettingsGroup>
-    <p className="settings-hint" style={{ marginTop: -12 }}>Administrator authenticator enrollment is in Administrator security for authorized accounts. Ordinary email codes do not replace administrator MFA.</p>
+    <p className="settings-hint" style={{ marginTop: -12 }}>Administrators sign in to a separate Admin account at Admin sign-in, with its own authenticator codes. Seatbelt staff will never ask for your password or codes.</p>
     <SettingsGroup>
       <SettingsLink href="/profile/settings/support" title="Get help with account security" />
     </SettingsGroup>

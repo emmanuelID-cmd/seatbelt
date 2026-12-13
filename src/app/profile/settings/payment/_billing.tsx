@@ -6,6 +6,8 @@ import { requestError, useResource } from '../_components'
 
 export type BillingStatus = {
   configured: boolean; mode: 'test' | 'live'; accountState: string; accountFrozenUntil: string | null
+  /** 'admin' when this regular account has complimentary Gold access (never billed). */
+  complimentary: 'admin' | null
   status: string; tier: string | null; renewalAt: string | null; startedAt: string | null
   cancelAtPeriodEnd: boolean; collectionPaused: boolean; frozenUntil: string | null
   payoutsEnabled: boolean; canSetUpPayouts: boolean; connectConfigured: boolean

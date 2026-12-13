@@ -42,8 +42,12 @@ export function sanitizeFullName(value: string) {
   return result
 }
 
+// Phase 7C: names cannot imitate Seatbelt roles; the real ADMIN/STAFF stamp comes only from the server.
+// Whole words only, matching the database trigger check_reserved_profile_name.
+const reservedName = /(?<![\p{L}\p{N}_])(admin|administrator|staff|seatbelt|support|moderator)(?![\p{L}\p{N}_])/iu
 export function validateFullName(value: string) {
-  return value.trim() ? '' : 'Please enter your full name.'
+  if (!value.trim()) return 'Please enter your full name.'
+  return reservedName.test(value) ? 'Names cannot include Admin, Staff, Seatbelt, Support or Moderator.' : ''
 }
 
 export function validateEmail(value: string) {

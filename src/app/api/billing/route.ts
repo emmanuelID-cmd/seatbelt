@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { billingAccount, billingConfigured, billingIntervals, billingResponse, billingTiers, billingUser, currentSubscription, getBillingStripe, isoTime, tierForSubscription, tierPrice, validPlanPrice } from '@/lib/billing'
+import { billingAccount, billingConfigured, complimentaryAccess, effectiveTier, billingIntervals, billingResponse, billingTiers, billingUser, currentSubscription, getBillingStripe, isoTime, tierForSubscription, tierPrice, validPlanPrice } from '@/lib/billing'
 import { createServiceRoleClient } from '@/lib/supabaseServer'
 
 export const runtime = 'nodejs'
@@ -11,7 +11,8 @@ export async function GET(request: NextRequest) {
     if (error) throw error
     const { data: preferences, error: preferencesError } = await db.from('account_preferences').select('account_state,frozen_until').eq('user_id', user.id).maybeSingle()
     if (preferencesError) throw preferencesError
-    const base = { tier: null, status: 'not_configured', renewalAt: null, startedAt: null, configured: billingConfigured(),
+    const complimentary = await complimentaryAccess(user.id)
+    const base = { tier: effectiveTier(complimentary, null) as string | null, status: complimentary ? 'complimentary' : 'not_configured', complimentary, renewalAt: null, startedAt: null, configured: billingConfigured(),
       payoutsEnabled: false, paymentMethods: [] as { type: string; label: string; last4: string | null; expires: string | null }[],
       canSetUpPayouts: ['driver','both'].includes(profile?.account_role), connectConfigured: process.env.STRIPE_CONNECT_ENABLED === 'true',
       bankConfigured: process.env.STRIPE_BANK_PAYMENTS_ENABLED === 'true', portalConfigured: Boolean(process.env.STRIPE_PORTAL_CONFIGURATION_ID),
@@ -44,7 +45,8 @@ export async function GET(request: NextRequest) {
       const connect = await stripe.accounts.retrieve(account.connect_account_id)
       base.payoutsEnabled = connect.payouts_enabled && connect.details_submitted && connect.capabilities?.transfers === 'active'
     }
-    return NextResponse.json({ ...base, tier: sub ? tierForSubscription(sub) : null, status: sub?.status || 'none',
+    // Complimentary Gold never creates a Stripe subscription; an existing one keeps its own status so it can still be managed in the portal.
+    return NextResponse.json({ ...base, tier: effectiveTier(complimentary, sub ? tierForSubscription(sub) : null), status: sub?.status || (complimentary ? 'complimentary' : 'none'),
       renewalAt: isoTime(sub?.items.data[0]?.current_period_end), startedAt: isoTime(sub?.start_date),
       cancelAtPeriodEnd: sub?.cancel_at_period_end || false, collectionPaused: Boolean(sub?.pause_collection), frozenUntil: isoTime(sub?.pause_collection?.resumes_at),
     }, { headers: { 'Cache-Control': 'no-store' } })

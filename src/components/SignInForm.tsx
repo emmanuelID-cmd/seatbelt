@@ -10,6 +10,10 @@ import type { AccountData } from '@/lib/accountTypes'
 
 /** Sends a signed-in member on: inactive accounts to Account, everyone else to the Feed in their last session. */
 export async function continueSignedIn(userId: string, go: (path: string) => void) {
+  // Admin and Staff logins never use the member app. Keep the session and continue on Admin sign-in,
+  // which asks for the authenticator code (or sends a new account to enroll) without a second password.
+  const role = await apiRequest<{ linkedAs: 'admin' | 'staff' | null }>('/api/account/role')
+  if (role.linkedAs) { go('/admin/sign-in'); return }
   const account = await apiRequest<AccountData>('/api/account')
   if (account.preferences.account_state !== 'active') { go('/profile/settings/account'); return }
   if (!account.profile.last_session_mode || !account.profile.session_mode_reassignment_seen) {

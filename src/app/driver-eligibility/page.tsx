@@ -243,7 +243,7 @@ export default function DriverEligibilityPage() {
         <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
           <h2 style={{ margin: '0 0 10px', fontSize: '16px' }}>New York Driver documents</h2>
           <p style={{ margin: '0 0 12px', color: '#aaa', fontSize: '13px', lineHeight: 1.5 }}>Upload your current New York vehicle registration and proof of insurance. Documents remain private and are not visible on your public profile.</p>
-          <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>PDF, JPEG, or PNG only. Maximum 10 MB per document. Restricted Driver actions remain unavailable while verification is pending. Use session settings to choose Rider mode.</p>
+          <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>PDF, JPEG, or PNG only. Maximum 10 MB per document. Restricted Driver actions remain unavailable while verification is pending. Switch to Rider on Profile to keep riding.</p>
           <p style={{ margin: '0 0 18px', color: '#888', fontSize: '12px', lineHeight: 1.5 }}>Incomplete document uploads are scheduled for deletion within 72 hours. Submitted documents remain private while awaiting review.</p>
           {(errorMessages.length > 0 || systemError) && (
             <div role="alert" aria-live="assertive" style={{ marginBottom: '16px', border: '1px solid #f87171', borderRadius: '10px', background: '#2a1a1a', padding: '12px 14px', color: '#fecaca', fontSize: '13px', lineHeight: 1.5 }}>
@@ -294,7 +294,7 @@ export default function DriverEligibilityPage() {
               {submitting ? 'SUBMITTING DOCUMENTS...' : 'SUBMIT DRIVER ELIGIBILITY'}
             </button>
           </form>
-          <button type="button" onClick={() => router.push('/profile/settings')} style={{ width: '100%', marginTop: '4px', border: '0.5px solid #555', borderRadius: '10px', padding: '13px', background: 'transparent', color: '#ddd', fontWeight: '700', cursor: 'pointer' }}>CHOOSE RIDER MODE WHILE WAITING</button>
+          <button type="button" onClick={() => router.push('/profile')} style={{ width: '100%', marginTop: '4px', border: '0.5px solid #555', borderRadius: '10px', padding: '13px', background: 'transparent', color: '#ddd', fontWeight: '700', cursor: 'pointer' }}>SWITCH TO RIDER ON PROFILE</button>
         </section>
       </ResourceState>
     </AccountPage>

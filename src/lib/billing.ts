@@ -2,7 +2,7 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 import Stripe from 'stripe'
 import { NextRequest, NextResponse } from 'next/server'
-import { createServiceRoleClient, getAuthenticatedUser } from '@/lib/supabaseServer'
+import { createServiceRoleClient, getAccountLinks, getAuthenticatedUser } from '@/lib/supabaseServer'
 
 export class BillingError extends Error {
   constructor(message: string, public status = 503) { super(message) }
@@ -84,6 +84,16 @@ export function tierPrice(tier: BillingTier, interval: BillingInterval = 'month'
 export function validPlanPrice(price: Stripe.Price, interval: BillingInterval) {
   return price.active && price.currency === 'usd' && price.unit_amount !== null && price.recurring?.usage_type === 'licensed' &&
     price.recurring.interval === interval && price.recurring.interval_count === 1
+}
+/** Complimentary access: an admin's regular account receives Gold benefits that are never billed. Staff are not complimentary (not approved). */
+export type ComplimentaryAccess = 'admin' | null
+export async function complimentaryAccess(userId: string): Promise<ComplimentaryAccess> {
+  const { stamp } = await getAccountLinks(userId)
+  return stamp === 'admin' ? 'admin' : null
+}
+/** The tier that benefits use: complimentary Gold first, otherwise the paid Stripe plan, otherwise none (Bronze). */
+export function effectiveTier(complimentary: ComplimentaryAccess, paid: BillingTier | null): BillingTier | null {
+  return complimentary === 'admin' ? 'GOLD' : paid
 }
 export function tierForSubscription(subscription: Stripe.Subscription): BillingTier | null {
   const price = subscription.items.data[0]?.price.id

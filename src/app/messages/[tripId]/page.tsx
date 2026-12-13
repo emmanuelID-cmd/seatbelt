@@ -3,11 +3,13 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import AccountPage, { Feedback, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import Icon from '@/components/Icons'
+import { VerificationBadges } from '@/components/VerificationBadges'
 import { ErrorSummary, FieldError, invalidProps, ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
 import PaymentModal from '@/app/components/PaymentModal'
 import { apiRequest } from '@/lib/apiClient'
 import { validateMessage } from '@/lib/inputValidation'
 import { money, offerCents, type Conversation } from '@/lib/rides'
+import type { Badges } from '@/lib/verification'
 
 const statusLabel = { accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', canceled: 'Canceled' } as const
 const time = (value: string) => new Date(value).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -17,7 +19,7 @@ function ConversationPage() {
   const { tripId } = useParams<{ tripId: string }>()
   const other = useSearchParams().get('with')
   const [page, setPage] = useState(0)
-  const resource = useResource<Conversation & { hasMore: boolean }>(`/api/rides/conversations/${encodeURIComponent(tripId)}?page=${page}${other ? `&with=${encodeURIComponent(other)}` : ''}`)
+  const resource = useResource<Conversation & { hasMore: boolean; otherBadges?: Badges }>(`/api/rides/conversations/${encodeURIComponent(tripId)}?page=${page}${other ? `&with=${encodeURIComponent(other)}` : ''}`)
   const [message, setMessage] = useState('')
   const [amount, setAmount] = useState('')
   const [attempted, setAttempted] = useState<'message' | 'offer' | null>(null)
@@ -60,11 +62,13 @@ function ConversationPage() {
   const route = data ? `${data.trip.origin || 'Driver availability'}${data.trip.destination ? ` → ${data.trip.destination}` : ''}` : ''
   return <AccountPage title={data?.other.full_name || 'Conversation'} back="/dms"><Feedback error={error} success={success} /><ResourceState {...resource} retry={resource.refresh}>
     {data && <>
+      {(data.otherBadges?.idVerified || data.otherBadges?.driverVerified) && <p className="verify-header"><span className="sr-only">{data.other.full_name || 'This person'}: </span><VerificationBadges {...data.otherBadges} /></p>}
       <div className="thread-status"><span className="settings-row-text"><strong>{route}</strong><small>{data.ride ? `Agreed ${money(data.ride.amount_cents, data.ride.currency_code)} · terms locked` : data.trip.is_active ? 'Negotiating' : 'This post is closed'}</small></span><span className={`thread-badge${data.ride && data.ride.status !== 'canceled' ? ' ok' : ''}`}>{data.ride ? statusLabel[data.ride.status] : data.trip.is_active ? 'Negotiating' : 'Closed'}</span></div>
 
       {!data.ride && pending && <div className="offer-card">
         <span className="offer-label">{data.isDriver ? 'Your offer' : 'Driver offer'}</span>
         <span className="offer-amount">{money(pending.amount_cents, pending.currency_code)}</span>
+        {!data.isDriver && <VerificationBadges {...data.otherBadges} />}
         {!data.isDriver && data.trip.is_active && (confirm === 'accept' ? <div className="offer-confirm"><p>Accept {money(pending.amount_cents, pending.currency_code)} and confirm this ride? The price is then locked.</p><div className="offer-actions"><button className="primary-button" disabled={busy} onClick={() => void perform('/api/rides/accept', { trip_id: tripId, offer_id: pending.id }, 'POST', 'Ride confirmed. The agreed price is locked.')}>{busy ? 'Confirming…' : 'Confirm ride'}</button><button className="secondary-button" disabled={busy} onClick={() => setConfirm(null)}>Not yet</button></div></div>
           : <div className="offer-actions"><button className="primary-button" disabled={busy} onClick={() => setConfirm('accept')}>Accept {money(pending.amount_cents, pending.currency_code)}</button><button className="secondary-button" disabled={busy} onClick={counteroffer}>Counteroffer</button></div>)}
       </div>}

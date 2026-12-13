@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { action, body, check, context, fail, RideError, tripColumns, uuid, type RideContext } from '../../_server'
 import { validateMessage } from '@/lib/inputValidation'
+import { verificationBadges } from '@/lib/verification'
 
 async function conversation(ctx: RideContext, tripId: string, requestedOther: string | null) {
   const result = await ctx.db.from('trips').select(tripColumns).eq('id', tripId).single()
@@ -35,7 +36,8 @@ export async function GET(request: NextRequest, { params }: Params) {
       ctx.db.from('profiles').select('id,full_name').eq('id', scope.otherId).single(),
     ])
     results.forEach(result => check(result.error))
-    return NextResponse.json({ trip: scope.trip, other: results[3].data, userId: ctx.user.id, isDriver: scope.isDriver,
+    const otherBadges = (await verificationBadges(ctx.db, [scope.otherId], check)).get(scope.otherId) || { idVerified: false, driverVerified: false }
+    return NextResponse.json({ trip: scope.trip, other: results[3].data, otherBadges, userId: ctx.user.id, isDriver: scope.isDriver,
       messages: (results[0].data || []).slice(0, 100).reverse(), hasMore: (results[0].data?.length || 0) > 100,
       offers: results[1].data || [], ride: results[2].data })
   } catch (error) { return fail(error) }
@@ -46,6 +48,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     const otherId = uuid(input.other_id)
     const error = typeof input.content === 'string' ? validateMessage(input.content) : 'Enter a message.'
     if (error) throw new RideError(error)
+    // Hands-free rule: a Driver with any ride in progress cannot send typed messages, on any conversation.
+    const driving = await ctx.db.from('rides').select('id').eq('driver_id', ctx.user.id).eq('status', 'in_progress').limit(1)
+    check(driving.error)
+    if (driving.data?.length) throw new RideError('Typing is off during the ride. Texting of any kind is against Seatbelt policy while driving.', 409)
     return NextResponse.json({ message: await action(ctx, 'message', { trip_id: tripId, other_id: otherId, content: input.content }) }, { status: 201 })
   } catch (error) { return fail(error) }
 }

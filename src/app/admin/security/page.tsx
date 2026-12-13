@@ -150,11 +150,11 @@ export default function AdminSecurityPage() {
     }
   }
 
-  if (loading) return <AccountPage title="Administrator security"><p role="status" className="status-note">Loading administrator security…</p></AccountPage>
+  if (loading) return <AccountPage title="Administrator security" back="/admin"><p role="status" className="status-note">Loading administrator security…</p></AccountPage>
 
   if (accessDenied) {
     return (
-      <AccountPage title="Administrator security">
+      <AccountPage title="Administrator security" back="/admin">
           <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
             <p role="alert" style={{ margin: 0, color: '#f87171', fontSize: '13px' }}>Administrator access is required.</p>
           </section>
@@ -163,7 +163,7 @@ export default function AdminSecurityPage() {
   }
 
   return (
-    <AccountPage title="Administrator security">
+    <AccountPage title="Administrator security" back="/admin">
 
         <section style={{ background: '#1a1a1a', border: '0.5px solid #2a2a2a', borderRadius: '16px', padding: '20px' }}>
           <h2 style={{ margin: '0 0 8px', fontSize: '16px' }}>Multi-factor authentication</h2>

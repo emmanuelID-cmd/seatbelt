@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { BillingError, BillingInterval, BillingTier, billingBody, billingIntervals, billingResponse, billingTiers, billingUrl, billingUser, currentSubscription, ensureBillingCustomer, getBillingStripe, requireActiveAccount, tierPrice, validPlanPrice, withBillingLock } from '@/lib/billing'
+import { BillingError, BillingInterval, BillingTier, billingBody, billingIntervals, billingResponse, billingTiers, billingUrl, billingUser, complimentaryAccess, currentSubscription, ensureBillingCustomer, getBillingStripe, requireActiveAccount, tierPrice, validPlanPrice, withBillingLock } from '@/lib/billing'
 import { createServiceRoleClient } from '@/lib/supabaseServer'
 export const runtime = 'nodejs'
 export async function POST(request: NextRequest) {
   try {
     const user = await billingUser(request, true)
     const body = await billingBody(request)
+    if (await complimentaryAccess(user.id)) throw new BillingError('Administrators have complimentary Gold access and are never billed. No subscription checkout is needed.', 409)
     if (typeof body.tier !== 'string' || !billingTiers.includes(body.tier as BillingTier)) throw new BillingError('Choose Bronze, Silver, or Gold.', 400)
     const tier = body.tier as BillingTier
     const interval = (body.interval ?? 'month') as BillingInterval

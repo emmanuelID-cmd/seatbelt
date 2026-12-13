@@ -25,7 +25,7 @@ export default function AdminAnalytics(){
     try{setData(await apiRequest<Analytics>(`/api/admin/analytics?since=${encodeURIComponent(new Date(start).toISOString())}&until=${encodeURIComponent(new Date(end).toISOString())}`))}catch(e){setError(e instanceof Error?e.message:'Analytics temporarily unavailable.')}finally{setBusy(false)}
   }
   function change(field:string,value:string){if(field==='since')setSince(value);else setUntil(value);if(value&&Number.isFinite(Date.parse(value)))setErrors(current=>{const next={...current};delete next[field];return next})}
-  return <AccountPage title="Admin" back="/profile"><Feedback error={error}/>
+  return <AccountPage title="Admin" showBack={false}><Feedback error={error}/>
     <form className="panel" noValidate onSubmit={e=>{e.preventDefault();void load()}}><h2>Date range</h2><p className="muted">Default: the last 30 days. Current totals and presence are labelled separately from range metrics. Dates use your browser’s local time.</p>
       {Object.keys(errors).length>0&&<div className="form-error-summary" role="alert"><ul>{Object.entries(errors).map(([key,value])=><li key={key}><a href={`#${key}`}>{value}</a></li>)}</ul></div>}
       <div className="two-column">{(['since','until'] as const).map(field=><label key={field} className="form-field" htmlFor={field}>{field==='since'?'From':'Through'}<input id={field} type="datetime-local" value={field==='since'?since:until} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field]?`${field}-error`:undefined} onChange={e=>change(field,e.target.value)}/>{errors[field]&&<span id={`${field}-error`} className="field-error">{errors[field]}</span>}</label>)}</div><button className="primary-button" disabled={busy}>Apply range</button>

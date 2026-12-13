@@ -102,7 +102,7 @@ function AccountForm({ data, refresh }: { data: AccountData; refresh: () => Prom
   const state = data.preferences.account_state
   return <>
     {!editing && <Feedback error={error} success={success} />}
-    {saved && !data.details.legal_name && <p><Link className="primary-button" href="/profile/settings">Continue — choose your session mode</Link></p>}
+    {saved && !data.details.legal_name && <p><Link className="primary-button" href="/profile">Continue — choose your session on Profile</Link></p>}
     <SettingsGroup title="Personal details">
       <SettingsInfo title="Email" description="Your sign-in email" value={data.email} />
       {rows.map(row => <SettingsAction key={row.key} title={row.title} value={row.value || 'Add'} disabled={busy} onClick={() => open(row.key)} />)}

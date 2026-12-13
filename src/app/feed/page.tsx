@@ -1,10 +1,13 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import AccountPage, { Feedback, SegmentedControl, SettingsAction, SettingsGroup, SettingsInfo, SettingsLink } from '@/components/AccountPage'
 import { ResourceState, requestError, useResource } from '@/app/profile/settings/_components'
+import { VerificationBadges } from '@/components/VerificationBadges'
 import { apiRequest } from '@/lib/apiClient'
 import type { Trip } from '@/lib/supabase'
 import { money, type RideSession } from '@/lib/rides'
+import type { Badges } from '@/lib/verification'
 
 const route = (trip: Trip) => trip.origin ? `${trip.origin}${trip.destination ? ` → ${trip.destination}` : ''}` : 'Available now'
 const when = (trip: Trip) => trip.departure_time ? new Date(trip.departure_time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Now'
@@ -19,7 +22,7 @@ export default function FeedPage() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const mine = view === 'mine'
-  const resource = useResource<{ trips: Trip[]; session: RideSession }>(`/api/rides/posts?mine=${mine}`)
+  const resource = useResource<{ trips: (Trip & { poster_badges?: Badges })[]; session: RideSession }>(`/api/rides/posts?mine=${mine}`)
   async function close(id: string) {
     setBusy(id); setError('')
     try { await apiRequest(`/api/rides/posts/${id}`, { method: 'DELETE' }); setConfirmClose(null); setOpen(null); await resource.refresh() }
@@ -35,7 +38,8 @@ export default function FeedPage() {
         <SettingsLink href="/post" title={mine ? 'Post a ride' : 'Post your own'} />
       </SettingsGroup>}
       {!mine && !!resource.data?.trips.length && <SettingsGroup title={driverMode ? 'Rider requests' : 'Drivers posting'}>
-        {resource.data.trips.map(trip => <SettingsLink key={trip.id} href={`/messages/${trip.id}`} title={trip.poster_name || (trip.post_type === 'driver' ? 'Driver' : 'Rider')} description={[route(trip), when(trip), seats(trip), estimate(trip)].filter(Boolean).join(' · ')} />)}
+        {/* Same whole-row link markup as SettingsLink, with the poster's server-verified badges beside the name. */}
+        {resource.data.trips.map(trip => <Link key={trip.id} href={`/messages/${trip.id}`} className="settings-link"><span className="settings-row-text"><strong>{trip.poster_name || (trip.post_type === 'driver' ? 'Driver' : 'Rider')}</strong><VerificationBadges {...trip.poster_badges} /><small>{[route(trip), when(trip), seats(trip), estimate(trip)].filter(Boolean).join(' · ')}</small></span><span className="settings-row-end"><span className="settings-mark" aria-hidden="true">›</span></span></Link>)}
       </SettingsGroup>}
       {mine && !!resource.data?.trips.length && <div className="settings-list" style={{ marginBottom: 20 }}>{resource.data.trips.map(trip => <details key={trip.id} className="settings-disclosure" open={open === trip.id} onToggle={event => { if ((event.target as HTMLDetailsElement).open) setOpen(trip.id); else if (open === trip.id) setOpen(null) }}>
         <summary className="settings-link"><span className="settings-row-text"><strong>{route(trip)}</strong><small>{[when(trip), seats(trip), estimate(trip)].filter(Boolean).join(' · ')}</small></span><span className="settings-row-end"><span className="settings-value">{trip.offer_count ? `${trip.offer_count} offer${trip.offer_count === 1 ? '' : 's'}` : 'Open'}</span><span className="settings-mark" aria-hidden="true">▾</span></span></summary>

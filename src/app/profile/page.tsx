@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import AccountPage, { Feedback, SegmentedControl, SettingsGroup, SettingsLink } from '@/components/AccountPage'
 import Icon from '@/components/Icons'
 import { MemberBadge, RoleStamp, type MemberTier } from '@/components/MemberBadge'
+import { VerificationBadges } from '@/components/VerificationBadges'
 import { supabase } from '@/lib/supabase'
 import { apiRequest } from '@/lib/apiClient'
 import type { AccountData, AccountPreferences } from '@/lib/accountTypes'
@@ -29,19 +30,26 @@ function useMemberTier(): { tier: MemberTier; paid: boolean } {
   const paid = Boolean(tier && paidTiers.includes(tier) && ['active', 'trialing'].includes(billing.data?.status || ''))
   return { tier: paid && tier ? tier : 'BRONZE', paid }
 }
-/** Administrator access is checked on the server; there is no staff role yet, so STAFF never shows. */
+/** The role stamp comes from the server: a regular account linked to an Admin (later Staff) account shows it. */
 function useStaffRole(): 'admin' | 'staff' | null {
-  const [role, setRole] = useState<'admin' | null>(null)
+  const [role, setRole] = useState<'admin' | 'staff' | null>(null)
   useEffect(() => {
-    const controller = new AbortController()
-    void supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) return
-      const result = await fetch('/api/admin/security', { headers: { Authorization: `Bearer ${session.access_token}` }, signal: controller.signal })
-      if (!controller.signal.aborted && result.ok) setRole('admin')
-    }).catch(() => undefined)
-    return () => controller.abort()
+    let active = true
+    void apiRequest<{ stamp: 'admin' | 'staff' | null }>('/api/account/role').then(data => { if (active) setRole(data.stamp) }).catch(() => undefined)
+    return () => { active = false }
   }, [])
   return role
+}
+
+/** Server-verified ID and Driver badges for the signed-in account (Phase 7D). */
+function useOwnBadges() {
+  const [badges, setBadges] = useState<{ idVerified: boolean; driverVerified: boolean } | null>(null)
+  useEffect(() => {
+    let active = true
+    void apiRequest<{ idVerified: boolean; driverVerified: boolean }>('/api/account/badges').then(data => { if (active) setBadges(data) }).catch(() => undefined)
+    return () => { active = false }
+  }, [])
+  return badges
 }
 
 function SessionSwitch({ data }: { data: AccountData }) {
@@ -73,13 +81,14 @@ function SessionSwitch({ data }: { data: AccountData }) {
   return <>
     <Feedback error={error} />
     <SegmentedControl label="Using Seatbelt as" name="session-mode" value={pending ?? current} disabled={saving} onChange={mode => void switchMode(mode)} options={[{ value: 'rider', label: 'Rider' }, { value: 'driver', label: profile.is_driver ? 'Driver' : 'Driver (not enabled)', disabled: !profile.is_driver }]} />
-    <p className="settings-hint" role="status">{saving ? 'Switching…' : 'Tap to switch. You choose again when signing in.'}</p>
+    <p className="settings-hint" role="status">{saving ? 'Switching…' : 'Tap to switch. You return to this session the next time you sign in.'}</p>
   </>
 }
 
 function ProfileDetails({ data, update }: { data: AccountData; update: (data: AccountData) => void }) {
   const { tier, paid } = useMemberTier()
   const staff = useStaffRole()
+  const badges = useOwnBadges()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [busy, setBusy] = useState<'presence' | 'portrait' | null>(null)
@@ -133,7 +142,7 @@ function ProfileDetails({ data, update }: { data: AccountData; update: (data: Ac
         <span className="sr-only">Change portrait</span>
       </label>
       <input ref={fileInput} id="portrait" className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={Boolean(busy)} aria-invalid={Boolean(errors.portrait)} aria-describedby={errors.portrait ? 'portrait-error' : 'portrait-help'} onChange={event => choose(event.target.files?.[0] ?? null)} />
-      <div className="profile-card-text"><div className="profile-name-row"><h2>{data.profile.full_name || 'Your profile'}</h2>{(paid || !staff) && <MemberBadge tier={tier} />}{staff && <RoleStamp role={staff} />}</div><p>{data.email}</p></div>
+      <div className="profile-card-text"><div className="profile-name-row"><h2>{data.profile.full_name || 'Your profile'}</h2>{(!staff || (staff === 'staff' && paid)) && <MemberBadge tier={tier} />}{staff && <RoleStamp role={staff} />}</div>{badges && <VerificationBadges {...badges} />}<p>{data.email}</p></div>
     </section>
     <FieldError id="portrait" errors={errors} />
     {file && <div className="profile-preview-actions"><button type="button" className="primary-button" disabled={Boolean(busy)} onClick={() => void upload()}>{busy === 'portrait' ? 'Uploading…' : 'Use photo'}</button><button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={clearChoice}>Cancel</button></div>}
