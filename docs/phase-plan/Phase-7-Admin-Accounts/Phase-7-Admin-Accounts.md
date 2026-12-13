@@ -20,6 +20,7 @@ later, in their own approved phase.
 - [ ] Phase 7B: [Admin sign-in and admin side](Phase-7B-Admin-Sign-In.md)
 - [ ] Phase 7C: [Role stamps and complimentary access](Phase-7C-Role-Stamps-and-Access.md)
 - [ ] Phase 7D: [Verification badges](Phase-7D-Verification-Badges.md)
+- [ ] Phase 7E: [Executive rank and Diamond Imperial crown](Phase-7E-Executive-Rank.md)
 
 ## Order and dependencies
 

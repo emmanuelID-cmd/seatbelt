@@ -31,8 +31,8 @@ Seatbelt shows server-verified badges beside a person's name: **ID verified**
 once identity verification passes, and **Driver verified** for Drivers who also
 pass the Driver eligibility check. They appear on Profile, Feed posts, the
 conversation header in Messages and the Driver offer card a Rider sees. A
-regular account linked to a Seatbelt Admin account shows an **ADMIN** stamp
-from the same servers. Badges and stamps disappear when verification or
+regular account linked to a Seatbelt Admin account shows an **ADMIN** stamp,
+and Seatbelt's founders show an **EXECUTIVE** stamp, from the same servers. Badges and stamps disappear when verification or
 eligibility lapses. Only the app shows real ones: a badge in a photo, a name or
 a screenshot proves nothing.
 
@@ -48,6 +48,10 @@ Be cautious if someone:
 
 Real Seatbelt support replies only in your **Tickets**, under
 **Settings → Support**, or from support@useseatbelt.com.
+
+## Cameras and footage
+
+Drivers can connect their own cameras or a Seatbelt company-owned camera (shown with a gold **1**). The Driver signs an acknowledgement first, then sends the camera details, and Seatbelt approves the connection before the camera is assigned. Seatbelt administrators can access footage from connected cameras for the safety of Riders and Drivers, to resolve disputes, and where the law requires it. Camera and audio icons on a Driver's profile show Riders that recording may be present, and they must be accurate. Camera setup is being built. See [Cameras](Cameras.md) and the [Privacy Policy](../Privacy-Policy.md), Section 5.
 
 ## Keep your account safe
 

@@ -10,6 +10,8 @@ Open **Profile** from the tab bar. It shows your portrait, name, email and membe
 
 Your session switch is also on Profile. See [Rider and Driver sessions](Rider-and-Driver-sessions.md).
 
+In your Driver session, once eligibility passes, Profile also shows your cameras under your name (a plain camera icon for your own, a gold **1** for a Seatbelt camera) and a **Your vehicle** group with **Vehicle photos** and **Cameras**. Both are optional and recommended, and both are being built. See [Vehicle photos](Vehicle-photos.md) and [Cameras](Cameras.md).
+
 ## Your account details
 
 Open **Settings → Account**. Under **Personal details**, tap a row to edit it, then tap **Save**:

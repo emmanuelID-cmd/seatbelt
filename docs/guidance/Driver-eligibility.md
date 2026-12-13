@@ -25,6 +25,10 @@ Your submission goes to review only after **both** registration and insurance ar
 
 You can also reach this screen from **Settings → Account → Identification → Manage Driver eligibility**.
 
+## Optional: cameras and vehicle photos
+
+Driver setup also lists two optional, recommended steps. **Add a camera** can be done during setup or any time later from Profile; see [Cameras](Cameras.md). **Vehicle photos** open once your eligibility passes; see [Vehicle photos](Vehicle-photos.md). Both are being built.
+
 ## While you wait
 
 Until every requirement passes, Driver access is limited. You can keep using Driver setup, but posting as a Driver and sending offers need full eligibility. Tap **Check access and enter Driver Feed** to check again. You can keep riding as a Rider while you wait. See [Rider and Driver sessions](Rider-and-Driver-sessions.md).

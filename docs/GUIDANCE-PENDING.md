@@ -12,3 +12,4 @@ Internal planning record for workflows that need a decision, implementation, or 
 - Email: guides promise email only where code sends it (password reset, sign-up confirmation, password-change code). Notification email and reminders depend on Resend setup, which waits on the company email.
 - Names (2026-12-13): sign-up refuses names with Admin, Staff, Seatbelt, Support or Moderator in the browser, and the `check_reserved_profile_name` trigger enforces the same rule on the server.
 - Plan benefits (2026-12-13): no code applies plan benefits yet (fare split by plan, Personal Driver limits, ride points). Subscriptions and complimentary Gold change the plan label and billing only until those perks are built.
+- Cameras and vehicle photos (2026-12-13): Cameras.md and Vehicle-photos.md describe approved features that are being built. Remove the "Being built" notes and confirm labels once the pages ship.
