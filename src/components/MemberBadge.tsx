@@ -103,7 +103,33 @@ export function RoleCrown({ role }: { role: 'staff' | 'admin' }) {
   </svg>
 }
 
-/** Admin or Staff stamp with its crown. */
-export function RoleStamp({ role }: { role: 'staff' | 'admin' }) {
+// Diamond Imperial crown (Phase 7E): the founders' rank. Arches, orb and cross, faceted diamonds, a holographic sweep and sparkles.
+const imperialBody = 'M6 40 L4 21 Q12 27 15 15 Q19 24 24 10 Q29 24 33 15 Q36 27 44 21 L42 40 Z'
+function ImperialCrown() {
+  const gem = (x: number, y: number, size: number) => <path key={x} d={`M${x} ${y - size} L${x + size * 0.8} ${y} L${x} ${y + size} L${x - size * 0.8} ${y} Z`} fill="url(#imperial-gem)" stroke="#1f5f94" strokeWidth=".6" />
+  return <svg className="role-crown role-crown-executive" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="imperial-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".35" stopColor="#d9f3ff" /><stop offset=".7" stopColor="#8ccff3" /><stop offset="1" stopColor="#3b7fb8" /></linearGradient>
+      <linearGradient id="imperial-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#bfeaff" /><stop offset="1" stopColor="#6fb6e8" /></linearGradient>
+      <linearGradient id="imperial-holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ff7ad9" stopOpacity="0" /><stop offset=".2" stopColor="#ff7ad9" stopOpacity=".6" /><stop offset=".4" stopColor="#ffe36e" stopOpacity=".6" /><stop offset=".6" stopColor="#7affc4" stopOpacity=".6" /><stop offset=".8" stopColor="#7ab8ff" stopOpacity=".6" /><stop offset="1" stopColor="#b07aff" stopOpacity="0" /></linearGradient>
+      <clipPath id="imperial-clip"><path d={imperialBody} /><rect x="6" y="40" width="36" height="6" rx="1.5" /></clipPath>
+    </defs>
+    <path d="M9 24 Q24 2 39 24" fill="none" stroke="#bfe8ff" strokeWidth="1.6" />
+    <path d={imperialBody} fill="url(#imperial-metal)" stroke="#1f5f94" strokeWidth="1.5" strokeLinejoin="round" />
+    <rect x="6" y="40" width="36" height="6" rx="1.5" fill="url(#imperial-metal)" stroke="#1f5f94" strokeWidth="1.3" />
+    {gem(12, 43, 2.2)}{gem(24, 43, 2.6)}{gem(36, 43, 2.2)}
+    <g stroke="#1f5f94" strokeWidth=".7" strokeLinejoin="round"><path d="M17 26h14l-7 11z" fill="#cdeeff" /><path d="M17 26l3-4h8l3 4z" fill="#ffffff" /><path d="M20 22l1.5 4h5L28 22M21.5 26l2.5 11 2.5-11" fill="none" /></g>
+    <circle cx="24" cy="7.5" r="3" fill="url(#imperial-metal)" stroke="#1f5f94" strokeWidth="1" />
+    <path d="M24 0.5v4M22.2 2.3h3.6" stroke="#1f5f94" strokeWidth="1.3" strokeLinecap="round" />
+    <circle cx="4" cy="21" r="1.8" fill="#ffffff" stroke="#1f5f94" strokeWidth=".7" /><circle cx="44" cy="21" r="1.8" fill="#ffffff" stroke="#1f5f94" strokeWidth=".7" />
+    <circle cx="15" cy="15" r="1.6" fill="#ff9be6" /><circle cx="33" cy="15" r="1.6" fill="#9be7ff" />
+    <g clipPath="url(#imperial-clip)"><rect className="imperial-holo" x="-30" y="0" width="26" height="48" fill="url(#imperial-holo)" transform="skewX(-20)" /></g>
+    <g className="imperial-spark" fill="#ffffff"><path d="M41 6l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" /><path d="M6 8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" style={{ animationDelay: '.8s' }} /><path d="M45 34l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z" style={{ animationDelay: '1.6s' }} /></g>
+  </svg>
+}
+
+/** Executive, Admin or Staff stamp with its crown. Titles are never shown; executives read EXECUTIVE. */
+export function RoleStamp({ role }: { role: 'executive' | 'staff' | 'admin' }) {
+  if (role === 'executive') return <span className="role-stamp-group" title="Executive · complimentary Gold access"><ImperialCrown /><span className="role-stamp role-executive">Executive</span></span>
   return <span className="role-stamp-group" title={role === 'admin' ? 'Administrator · complimentary Gold access' : 'Staff'}><RoleCrown role={role} /><span className={`role-stamp role-${role}`}>{role === 'admin' ? 'Admin' : 'Staff'}</span></span>
 }

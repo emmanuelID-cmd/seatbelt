@@ -31,11 +31,11 @@ function useMemberTier(): { tier: MemberTier; paid: boolean } {
   return { tier: paid && tier ? tier : 'BRONZE', paid }
 }
 /** The role stamp comes from the server: a regular account linked to an Admin (later Staff) account shows it. */
-function useStaffRole(): 'admin' | 'staff' | null {
-  const [role, setRole] = useState<'admin' | 'staff' | null>(null)
+function useStaffRole(): 'executive' | 'admin' | 'staff' | null {
+  const [role, setRole] = useState<'executive' | 'admin' | 'staff' | null>(null)
   useEffect(() => {
     let active = true
-    void apiRequest<{ stamp: 'admin' | 'staff' | null }>('/api/account/role').then(data => { if (active) setRole(data.stamp) }).catch(() => undefined)
+    void apiRequest<{ stamp: 'executive' | 'admin' | 'staff' | null }>('/api/account/role').then(data => { if (active) setRole(data.stamp) }).catch(() => undefined)
     return () => { active = false }
   }, [])
   return role

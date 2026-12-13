@@ -89,7 +89,7 @@ export function validPlanPrice(price: Stripe.Price, interval: BillingInterval) {
 export type ComplimentaryAccess = 'admin' | null
 export async function complimentaryAccess(userId: string): Promise<ComplimentaryAccess> {
   const { stamp } = await getAccountLinks(userId)
-  return stamp === 'admin' ? 'admin' : null
+  return stamp === 'admin' || stamp === 'executive' ? 'admin' : null
 }
 /** The tier that benefits use: complimentary Gold first, otherwise the paid Stripe plan, otherwise none (Bronze). */
 export function effectiveTier(complimentary: ComplimentaryAccess, paid: BillingTier | null): BillingTier | null {

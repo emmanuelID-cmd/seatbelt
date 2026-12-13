@@ -62,25 +62,29 @@ export async function getAuthenticatedAdmin(request: NextRequest): Promise<Admin
 }
 
 export type AccountLinkType = 'admin' | 'staff'
+/** The stamp a regular account shows: executive (founders, Diamond crown) outranks admin and staff. */
+export type AccountStamp = 'executive' | AccountLinkType
 /**
  * Phase 7A account links, read with the service role.
  * `linkedAs`: this login is an Admin/Staff account, so it never uses the regular app.
  * `stamp`: this regular account is linked to an Admin/Staff account, so it shows that stamp.
  * A founding administrator not yet moved to a linked account keeps the ADMIN stamp.
  */
-export async function getAccountLinks(userId: string): Promise<{ linkedAs: AccountLinkType | null; stamp: AccountLinkType | null }> {
+export async function getAccountLinks(userId: string): Promise<{ linkedAs: AccountLinkType | null; stamp: AccountStamp | null }> {
   const db = createServiceRoleClient()
-  const [asLinked, asPrimary, legacyAdmin] = await Promise.all([
+  const [asLinked, asPrimary, legacyAdmin, executive] = await Promise.all([
     db.from('account_links').select('link_type').eq('linked_user_id', userId).maybeSingle(),
     db.from('account_links').select('link_type').eq('primary_user_id', userId),
     db.from('admin_roles').select('role').eq('user_id', userId).maybeSingle(),
+    db.from('executive_roles').select('user_id').eq('user_id', userId).maybeSingle(),
   ])
   if (asLinked.error) throw asLinked.error
   if (asPrimary.error) throw asPrimary.error
   if (legacyAdmin.error) throw legacyAdmin.error
+  if (executive.error) throw executive.error
   const linkedAs = (asLinked.data?.link_type as AccountLinkType | undefined) || null
   const types = (asPrimary.data || []).map(row => row.link_type as AccountLinkType)
-  const stamp: AccountLinkType | null = types.includes('admin') ? 'admin' : types.includes('staff') ? 'staff' : !linkedAs && legacyAdmin.data?.role === 'admin' ? 'admin' : null
+  const stamp: AccountStamp | null = !linkedAs && executive.data ? 'executive' : types.includes('admin') ? 'admin' : types.includes('staff') ? 'staff' : !linkedAs && legacyAdmin.data?.role === 'admin' ? 'admin' : null
   return { linkedAs, stamp }
 }
 
