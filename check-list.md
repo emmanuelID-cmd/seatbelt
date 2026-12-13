@@ -1,6 +1,6 @@
 # Seatbelt Project Checklist
 
-Last reviewed: 2026-12-04. This is a living record of the project, including work before the phase system. Update entries as evidence and decisions change. Source records: [phase plan](docs/PHASE-PLAN.md), [decisions](docs/DECISIONS-AND-FOLLOW-UP.md), [full-platform handoff](docs/FULL-PLATFORM-HANDOFF.md), and [refund-credit policy](docs/REFUND-CREDIT-POLICY.md).
+Last reviewed: 2026-12-13. This is a living record of the project, including work before the phase system. Update entries as evidence and decisions change. Source records: [phase plan](docs/PHASE-PLAN.md), [decisions](docs/DECISIONS-AND-FOLLOW-UP.md), [full-platform handoff](docs/FULL-PLATFORM-HANDOFF.md), and [refund-credit policy](docs/REFUND-CREDIT-POLICY.md).
 
 **Status key:** Completed = the specific described work or historical check was completed; Incomplete = started, implemented without full acceptance, blocked, or awaiting review; Not started = planned work with no recorded implementation. A completed implementation item does not imply the feature is deployed, provider-ready, legally approved, or fully tested. Older check results are historical and may need rerunning after changes.
 
@@ -13,6 +13,19 @@ Last reviewed: 2026-12-04. This is a living record of the project, including wor
 - [ ] **Planning decision —** Confirm PRD priorities, named product owner, user-problem evidence, and numeric product success targets as requirements develop. No application implementation, Git publication, deployment, live migration, or BUDDY resumption is authorized by this planning pass.
 - [ ] **Incomplete —** Hosted development restored on 2026-11-15 by removing the three ignored local Supabase overrides after a verified private backup. Hosted Auth and local landing returned HTTP 200. After owner replaced the browser key, public Auth settings HTTP 200 and service authentication succeeds. Account remains 503: zero-row requests return PGRST205 for required account tables; investigate schema/migration alignment under the existing migration acceptance item. No hosted data or migrations changed.
 - [ ] **Planned —** Verify local development access and hot reload: supplied logs show `/landing` returning 200 but Next.js blocking `/_next/hmr` from `172.29.160.1`; `next.config.ts` has no `allowedDevOrigins`. Prefer `http://localhost:3000`; if network access is required, plan an explicit trusted-host allowlist and restart. Trace the separate DEP0205 warning only if it persists or affects behavior. No configuration change or runtime verification performed.
+
+## Phase files
+
+Each phase has its own folder under [docs/phase-plan/](docs/phase-plan/); the [phase plan](docs/PHASE-PLAN.md) lists them in order.
+
+- [Phase 1 — Admin Security Baseline and Authority](docs/phase-plan/Phase-1-Admin-Security-Baseline/Phase-1-Admin-Security-Baseline.md): Complete
+- [Phase 2 — Private Driver-Eligibility Review Portal](docs/phase-plan/Phase-2-Driver-Eligibility-Review-Portal/Phase-2-Driver-Eligibility-Review-Portal.md): In Progress
+- [Phase 3 — Retention and Generic Notifications](docs/phase-plan/Phase-3-Retention-and-Notifications/Phase-3-Retention-and-Notifications.md): In Progress
+- [Phase 4 — Administrator Analytics](docs/phase-plan/Phase-4-Administrator-Analytics/Phase-4-Administrator-Analytics.md), with [4A](docs/phase-plan/Phase-4-Administrator-Analytics/Phase-4A-Data-and-Admin-Dashboards.md): In Progress
+- [Phase 5 — Full Product Build](docs/phase-plan/Phase-5-Full-Product-Build/Phase-5-Full-Product-Build.md), with 5A–5D: implemented locally, unverified
+- [Phase 6 — Combined Verification and Release Handoff](docs/phase-plan/Phase-6-Verification-and-Release-Handoff/Phase-6-Verification-and-Release-Handoff.md): In Progress
+- [Phase 7 — Admin Accounts and Linked Access](docs/phase-plan/Phase-7-Admin-Accounts/Phase-7-Admin-Accounts.md), with 7A–7D: Planned
+- [Phase 8 — Test Accounts and Full Application Acceptance](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8-Full-App-Acceptance.md), with 8A–8F: Planned
 
 ## Before the phase system
 
@@ -137,6 +150,26 @@ Working draft: [Refund Auditor role and review guide](docs/roles/REFUND-AUDITOR.
 - [ ] **Incomplete —** Choose an approved secure archive for confidential working documents and verify backup integrity and isolated restore readiness before authorized deletion or deployment. Preserve `.git/codex-recovery/20261009-full-platform/`. User-provided 2026-09-16 paused-project backup passes gzip integrity but contains no public Seatbelt tables or `profiles`; 82 Auth platform migration identifiers do not match the 19 repository migrations. Preserve it and perform isolated restore validation before relying on it; it cannot alone recover the current Seatbelt schema.
 - [ ] **Incomplete —** Complete legal/privacy review, provider activation, deployment planning, and final acceptance before declaring the project complete or publicly releasing the full-platform work.
 
+## Phase 7 — Admin accounts and linked access
+
+Coding approved and built 2026-12-13. Validation: `npx tsc --noEmit`, ESLint (0 errors), `node --test` (13 passed) and `next build` passed. Detailed checklists are in each sub-phase file.
+
+- [ ] **Incomplete — code built 2026-12-13; live steps after deploy —** [7A: Linked admin account](docs/phase-plan/Phase-7-Admin-Accounts/Phase-7A-Linked-Admin-Account.md): a separate Admin account linked to the owner's regular account, with admin authority moved to it and its own authenticators.
+- [ ] **Incomplete — built 2026-12-13; deployed checks pending —** [7B: Admin sign-in and admin side](docs/phase-plan/Phase-7-Admin-Accounts/Phase-7B-Admin-Sign-In.md): `/admin/sign-in` with an authenticator code; admin tools removed from regular Settings.
+- [ ] **Incomplete — stamp and name rule built; crown and complimentary access await confirmation —** [7C: Role stamps and complimentary access](docs/phase-plan/Phase-7-Admin-Accounts/Phase-7C-Role-Stamps-and-Access.md): a server-verified ADMIN stamp on the linked regular account, anti-impersonation name rules, and the proposed crown and complimentary access.
+- [ ] **Incomplete — built 2026-12-13; deployed checks pending —** [7D: Verification badges](docs/phase-plan/Phase-7-Admin-Accounts/Phase-7D-Verification-Badges.md): ID verified and Driver verified on profiles, posts, message headers and offers.
+
+## Phase 8 — Test accounts and full application acceptance
+
+Planned 2026-12-13; starts after Phase 7 is deployed.
+
+- [ ] **Not started —** [8A: Settings and keys](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8A-Settings-and-Keys.md): resend the yearly subscription event, Stripe Connect, `STRIPE_CONNECT_ENABLED` and the Mapbox token in Vercel.
+- [ ] **Not started —** [8B: Test accounts](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8B-Test-Accounts.md): a Test Rider and an eligible Test Driver, with the removal script written first.
+- [ ] **Not started —** [8C: Admin review queue](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8C-Admin-Review-Queue.md): a two-document submission reaches the queue, then is reviewed.
+- [ ] **Not started —** [8D: Messaging and feed](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8D-Messaging-and-Feed.md): posts, both feed views, messages, offers and the Counteroffer message.
+- [ ] **Not started —** [8E: Full ride](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8E-Full-Ride.md): acceptance, test payment, in-progress, completion and Ride history.
+- [ ] **Not started —** [8F: Whole-app check](docs/phase-plan/Phase-8-Full-App-Acceptance/Phase-8F-Whole-App-Check.md): every page for each account, recorded results, then removal of the test accounts.
+
 ## Branch consolidation and next Git steps
 
 - [x] **Completed —** Fetched and compared fork/origin branch tips. At the last check, all local branch histories were ancestors of `feature/full-platform-completion`; no two-sided divergence was found.
@@ -163,6 +196,24 @@ Working draft: [Refund Auditor role and review guide](docs/roles/REFUND-AUDITOR.
 - Update this file whenever a recorded item changes. Record evidence or links for completion, keep blocked and deferred work visible, and add newly approved work under the relevant phase without marking it complete before acceptance. Preserve historical results as dated evidence rather than assuming they still pass.
 
 ## Dated checkpoints (newest first)
+
+### Phase 7 build and live database steps — 2026-12-13
+
+- [x] Phase 7A–7D built by sub-agents with a shared ownership list: linked Admin account, Admin sign-in, ADMIN stamp with crown, complimentary Gold for admins, verification badges, and the server name rule.
+- [x] Hosted database: `20261213190000_linked_admin_accounts.sql` and `20261213191000_reserved_profile_names.sql` applied one file at a time and recorded with `supabase migration repair`. The Admin account was created and the owner's admin role moved to it. A rollback script exists.
+- [ ] Finding: `20261207120000_nearby_precise_driver_location.sql` was already recorded as applied on the hosted database, although earlier entries list it as pending with attorney review open. Confirm when it was applied and update the Nearby items.
+- [x] Local acceptance (S4, scripted against `http://localhost:3000`): the Admin login gets `linkedAs: admin` and AAL1 step-up, and is refused admin APIs (403) until AAL2. A temporary non-admin account had no stamp, no badges, no complimentary access and no admin access, and was deleted afterwards. The server name rule refuses "Admin Person" at sign-up (Supabase shows a generic error there; the browser rule gives the clear message). Owner stamp and complimentary Gold were confirmed from data. `tsc`, ESLint (0 errors) and `node --test` (13 passed) pass.
+- [x] The Admin password was replaced with letters, digits, `-` and `_`, because a `#` cut it short in `.env` loaders. A sign-in test passed.
+- [ ] Planned: Diamond crown and CEO/COO stamp for the two founders. Designed in the Seatbelt Badges artifact; needs an executive role (which accounts, and which title each holds) before it can show in the app. Silver and Gold crowns were redesigned to rise in rank.
+- [ ] Pending (owner, local browser): add two authenticators on the Admin account, sign in at `/admin/sign-in` with a code, and check the stamp, crown, badges, Settings without admin tools, and complimentary Gold on Subscription. Then commit and push; deploy follows, with post-deploy checks pending.
+
+### Phase plan restructure and user guides — 2026-12-13
+
+- [x] Every phase moved into its own named folder under `docs/phase-plan/`, with Phases 1–6 copied word for word. `docs/PHASE-PLAN.md` became the sequence index, and Phases 7 and 8 were drafted with sub-phase checklists.
+- [x] All planned user guides now exist in `docs/guidance/` (26 total), including the new [Security initiative](docs/guidance/Security-initiative.md) guide. Guides that touch passwords, codes, payments or messages carry the "Seatbelt staff will never ask" notice.
+- [x] Help and legal already lists every file in `docs/guidance`, and the footer links to Help, so no listing change was needed.
+- [x] Fixed the copy mismatches found while writing the guides: the Profile switch hint, and the Driver setup and Account links that pointed at Settings instead of Profile.
+- [x] The message API now refuses typed messages from a Driver who has any ride in progress (HTTP 409), matching the Messages screen and the hands-free rule. Validation: `npx tsc --noEmit`, focused ESLint (0 errors) and `node --test` (13 passed). Pending: confirm on the deployed site during Phase 8E.
 
 ### Yearly plans and Stripe sandbox move — 2026-12-13
 
