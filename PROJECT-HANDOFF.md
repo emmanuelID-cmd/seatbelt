@@ -9,6 +9,62 @@ from the earlier collaboration build and is not updated.
 
 # Handoffs prepared for push
 
+## 2026-12-13T17:42:44-05:00
+
+**Phase 7: Admin accounts, Executive rank, badges and guides**
+
+**Branch:** `feature/ui-ux-build`, pushed to `fork` from baseline `08de511`;
+then `developer` and `manny/seatbelt` fast-forward to the same tip. The owner
+deploys from `developer`. `main` is not touched.
+
+### Current state
+
+- Admins have a separate Admin account linked to their regular account.
+  Admin sign-in needs an authenticator code; admin tools are gone from
+  regular Settings.
+- Regular accounts show crowns by rank: silver Staff, jewelled gold Admin,
+  and the Diamond Imperial crown with an EXECUTIVE stamp for the two
+  founders. Admins and executives have complimentary Gold.
+- ID verified and Driver verified badges show on Profile, feed posts, the
+  message header and the offer card.
+- Phases live in named folders under `docs/phase-plan/`; 28 user guides.
+
+### Completed
+
+- Phase 7A–7E code and three hosted migrations: `account_links`,
+  `check_reserved_profile_name` and `executive_roles`. Each was applied on
+  its own and recorded with `migration repair`.
+- The owner's admin role moved to the new Admin account.
+- Copy fixes for the session switch, plus the server-side hands-free
+  message block.
+- The pre-push documentation review updated the PRD admin line, the
+  Universal Navigation skill, the guides, the decision log and the
+  check-list.
+
+### Validation
+
+- `npx tsc --noEmit`, ESLint (0 errors, 3 earlier warnings), `node --test`
+  (13 passed), `next build` and `git diff --check`.
+- Scripted local acceptance and the owner's local test passed.
+- Post-deploy checks pending: Admin sign-in and code step, Admin back
+  navigation, crowns and stamps, complimentary Gold and the admin checkout
+  block, and the badges.
+
+### Unresolved or deferred
+
+- Cameras and vehicle photos are approved and next to build; their guides
+  are marked "being built".
+- The Nearby migration was already applied before Phase 7, while earlier
+  docs say pending.
+- Plan benefits are not enforced yet.
+- The email workspace is suspended (owner deferred).
+- Staff accounts are still planned.
+
+### Resume point
+
+- Deploy `developer` and run the post-deploy checks, then build cameras and
+  vehicle photos.
+
 ## 2026-12-13T13:25:54-05:00
 
 **Yearly plans, Stripe sandbox move and build-cache fix**
